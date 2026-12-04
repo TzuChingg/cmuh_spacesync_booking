@@ -992,7 +992,15 @@ onMounted(() => {
   border-color: var(--accent);
 }
 .hour-cell.offline {
-  opacity: 0.45;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--disabled-bg),
+    var(--disabled-bg) 5px,
+    var(--disabled-stripe) 5px,
+    var(--disabled-stripe) 7px
+  );
+  color: var(--ink-soft);
+  opacity: 0.75;
   cursor: not-allowed;
 }
 .hour-cell.busy.approved {

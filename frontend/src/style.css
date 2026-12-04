@@ -19,6 +19,8 @@
   --sp-bg: #361d31;
   --sp-line: #8c4f7e;
   --sp-ink: #f4c7ea;
+  --disabled-bg: #15181e;
+  --disabled-stripe: #232833;
 }
 
 :root[data-theme="light"] {
@@ -42,6 +44,8 @@
   --sp-bg: #fae8ff;
   --sp-line: #a21caf;
   --sp-ink: #701a75;
+  --disabled-bg: #eef1f5;
+  --disabled-stripe: #dfe4ec;
 }
 
 body {

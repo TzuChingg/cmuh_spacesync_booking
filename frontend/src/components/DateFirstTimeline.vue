@@ -536,7 +536,13 @@ thead .sticky-col {
   background: rgba(255, 204, 113, 0.45);
 }
 .slot-cell.slot-disabled {
-  background: #0b0b0b;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--disabled-bg),
+    var(--disabled-bg) 5px,
+    var(--disabled-stripe) 5px,
+    var(--disabled-stripe) 7px
+  );
   cursor: not-allowed;
 }
 .bk-cell {
