@@ -497,7 +497,7 @@ function listPendingApplies_() {
 }
 
 function approveApply_(payload, session) {
-  const row = findBookingByApplyId_(payload.applyId);
+  const row = (payload.applyId ? findBookingByApplyId_(payload.applyId) : null) || findBookingById_(payload.bookingId);
   if (!row || row.status !== 'PENDING') {
     throw createError_('INVALID_STATE', '找不到待審核之申請單。');
   }
@@ -514,12 +514,13 @@ function approveApply_(payload, session) {
   });
 
   bumpRevAndClearCache_();
-  writeAudit_(session.empId, 'APPROVE', row.applyId, { bookingId: row.bookingId }, '');
-  return { applyId: row.applyId, status: 'APPROVED' };
+  const auditId = row.applyId || row.bookingId;
+  writeAudit_(session.empId, 'APPROVE', auditId, { bookingId: row.bookingId }, '');
+  return { applyId: auditId, status: 'APPROVED' };
 }
 
 function rejectApply_(payload, session) {
-  const row = findBookingByApplyId_(payload.applyId);
+  const row = (payload.applyId ? findBookingByApplyId_(payload.applyId) : null) || findBookingById_(payload.bookingId);
   if (!row || row.status !== 'PENDING') {
     throw createError_('INVALID_STATE', '找不到待審核之申請單。');
   }
@@ -532,8 +533,9 @@ function rejectApply_(payload, session) {
   });
 
   bumpRevAndClearCache_();
-  writeAudit_(session.empId, 'REJECT', row.applyId, { reason: reason }, '');
-  return { applyId: row.applyId, status: 'REJECTED' };
+  const auditId = row.applyId || row.bookingId;
+  writeAudit_(session.empId, 'REJECT', auditId, { reason: reason }, '');
+  return { applyId: auditId, status: 'REJECTED' };
 }
 
 function rejectExpiredApplies_(payload, session) {

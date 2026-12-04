@@ -28,7 +28,9 @@
           <button class="btn sm" :class="tab === 'closed' ? '' : 'secondary'" @click="loadClosed">{{ t('admin.closedTab') }}</button>
           <button class="btn sm" :class="tab === 'stats' ? '' : 'secondary'" @click="loadStats">{{ t('admin.statsTab') }}</button>
           <button class="btn sm" :class="tab === 'settings' ? '' : 'secondary'" @click="loadSettings">{{ t('admin.settingsTab') }}</button>
-          <button class="btn sm ghost" @click="syncCalendar">{{ t('admin.syncCal') }}</button>
+          <!-- 後續再開放：同步 Google 日曆
+          <button class="btn sm ghost" :disabled="loading" @click="syncCalendar">{{ t('admin.syncCal') }}</button>
+          -->
           <button class="btn sm danger" @click="logout">{{ t('admin.logout') }}</button>
         </div>
       </div>
@@ -138,6 +140,7 @@
                 @click="toggleScheduleSub(sub.id)"
               >
                 {{ sub.label || (t('admin.subDefaultPrefix') + pad2(sub.id)) }}
+                <template v-if="!sub.open">{{ t('admin.subOfflineTag') }}</template>
                 <template v-if="occupiedScheduleSubIds.has(sub.id)">{{ t('admin.subOccupiedTag') }}</template>
               </button>
             </div>
@@ -169,8 +172,8 @@
         <p class="muted">{{ t('admin.csvFormatHint') }}</p>
         <textarea v-model="csvText" class="textarea" rows="5" placeholder="R01,2026-12-28,9,12,Event,Unit,Borrower,"></textarea>
         <div class="row-actions" style="margin-top: 10px">
-          <button class="btn secondary sm" @click="checkImport">{{ t('admin.checkImport') }}</button>
-          <button class="btn sm" :disabled="importRows.length === 0" @click="commitImport">{{ t('admin.commitImport') }}</button>
+          <button class="btn secondary sm" :disabled="loading" @click="checkImport">{{ t('admin.checkImport') }}</button>
+          <button class="btn sm" :disabled="loading || importRows.length === 0" @click="commitImport">{{ t('admin.commitImport') }}</button>
         </div>
         <div v-if="importChecks.length > 0" class="import-preview">
           <div v-for="c in importChecks" :key="c.index" class="pending-row">
@@ -192,7 +195,7 @@
           <input v-model.number="newClosed.startHour" type="number" min="7" max="23" class="input xs-w" required />
           <input v-model.number="newClosed.endHour" type="number" min="8" max="24" class="input xs-w" required />
           <input v-model="newClosed.reason" type="text" class="input md-w" :placeholder="t('admin.closedReasonPlaceholder')" required />
-          <button class="btn sm" type="submit">{{ t('admin.addClosed') }}</button>
+          <button class="btn sm" type="submit" :disabled="loading">{{ t('admin.addClosed') }}</button>
         </form>
         <div v-for="c in closedList" :key="c.closedId" class="pending-row">
           <div>
@@ -373,7 +376,7 @@ const canSubmitDirectBooking = computed(() => {
   if (
     selectedScheduleRoom.value?.hasSubRooms &&
     parsedScheduleSubRooms.value.length > 0 &&
-    occupiedScheduleSubIds.value.size >= parsedScheduleSubRooms.value.length
+    parsedScheduleSubRooms.value.every((s) => occupiedScheduleSubIds.value.has(s.id))
   ) {
     return false
   }
@@ -386,7 +389,7 @@ const selectedScheduleRoom = computed(() =>
 
 const parsedScheduleSubRooms = computed(() => {
   try {
-    return JSON.parse(selectedScheduleRoom.value?.subRoomsJson || '[]').filter((s) => s.open)
+    return JSON.parse(selectedScheduleRoom.value?.subRoomsJson || '[]')
   } catch {
     return []
   }
@@ -804,49 +807,61 @@ function parseCsvRows() {
 async function checkImport() {
   clearAlerts()
   importRows.value = parseCsvRows()
-  try {
-    importChecks.value = await gasPost('checkImportConflicts', { rows: importRows.value }, token.value)
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingCheckImport'), async () => {
+    try {
+      importChecks.value = await gasPost('checkImportConflicts', { rows: importRows.value }, token.value)
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function commitImport() {
   clearAlerts()
-  try {
-    const res = await gasPost('commitImport', { rows: importRows.value }, token.value)
-    msg.value = t('admin.msgImported', { count: res.createdCount })
-    csvText.value = ''
-    importRows.value = []
-    importChecks.value = []
-    await loadData({ silent: true, force: true })
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingCommitImport'), async () => {
+    try {
+      const res = await gasPost('commitImport', { rows: importRows.value }, token.value)
+      msg.value = t('admin.msgImported', { count: res.createdCount })
+      csvText.value = ''
+      importRows.value = []
+      importChecks.value = []
+      await loadData({ silent: true, force: true })
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
+}
+
+async function fetchClosedList() {
+  const pub = await gasGet('getPublicData')
+  roomsList.value = pub.rooms || []
+  closedList.value = await gasPost('manageClosedPeriods', { op: 'list' }, token.value)
 }
 
 async function loadClosed() {
   clearAlerts()
   tab.value = 'closed'
-  try {
-    const pub = await gasGet('getPublicData')
-    roomsList.value = pub.rooms || []
-    closedList.value = await gasPost('manageClosedPeriods', { op: 'list' }, token.value)
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingClosed'), async () => {
+    try {
+      await fetchClosedList()
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function addClosed() {
   clearAlerts()
-  try {
-    await gasPost('manageClosedPeriods', { op: 'add', ...newClosed }, token.value)
-    msg.value = t('admin.msgAddedClosed')
-    newClosed.reason = ''
-    await Promise.all([loadClosed(), loadData({ silent: true, force: true })])
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingAddClosed'), async () => {
+    try {
+      await gasPost('manageClosedPeriods', { op: 'add', ...newClosed }, token.value)
+      msg.value = t('admin.msgAddedClosed')
+      newClosed.reason = ''
+      await Promise.all([fetchClosedList(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 function deleteClosed(c) {
@@ -937,7 +952,7 @@ async function submitActionModal() {
       try {
         await gasPost('manageClosedPeriods', { op: 'delete', closedId: target.closedId }, token.value)
         msg.value = t('admin.msgDeletedClosed')
-        await Promise.all([loadClosed(), loadData({ silent: true, force: true })])
+        await Promise.all([fetchClosedList(), loadData({ silent: true, force: true })])
       } catch (err) {
         errMsg.value = err.message
       }
@@ -948,11 +963,13 @@ async function submitActionModal() {
 async function loadStats() {
   clearAlerts()
   tab.value = 'stats'
-  try {
-    statsList.value = await gasPost('getUsageStats', {}, token.value)
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingStats'), async () => {
+    try {
+      statsList.value = await gasPost('getUsageStats', {}, token.value)
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 function exportStatsCsv() {
@@ -999,12 +1016,14 @@ async function saveSystemSettings() {
 
 async function syncCalendar() {
   clearAlerts()
-  try {
-    const res = await gasPost('syncCalendar', {}, token.value)
-    msg.value = t('admin.msgSyncedCal', { count: res.synced })
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading(t('admin.loadingSyncCal'), async () => {
+    try {
+      const res = await gasPost('syncCalendar', {}, token.value)
+      msg.value = t('admin.msgSyncedCal', { count: res.synced })
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 </script>
 

@@ -1,12 +1,14 @@
 <template>
-  <div class="modal-backdrop" @click.self="$emit('close')">
+  <div class="modal-backdrop" @click.self="!submitting && $emit('close')">
     <div class="modal-panel detail-panel">
+      <LoadingSpinner v-if="submitting" modal :text="loadingText" />
+
       <div class="modal-head">
         <div>
           <span class="badge" :class="statusClass">{{ statusLabel }}</span>
           <h2>{{ booking.title }}</h2>
         </div>
-        <button class="btn secondary sm" @click="$emit('close')">✕</button>
+        <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
       </div>
 
       <div class="detail-grid">
@@ -39,15 +41,73 @@
         {{ t('detail.unusedAlert') }}
       </div>
 
+      <div v-if="errMsg" class="unused-alert">{{ errMsg }}</div>
+
+      <!-- 內嵌確認／操作區（取代原生彈窗） -->
+      <form v-if="actionMode === 'reject'" class="action-box" @submit.prevent="submitReject">
+        <label class="action-label">{{ t('admin.modalReasonLabel') }}</label>
+        <textarea v-model="rejectReason" class="textarea" rows="2" required :placeholder="t('admin.modalReasonRequired')"></textarea>
+        <div class="action-btns">
+          <button type="button" class="btn secondary sm" :disabled="submitting" @click="actionMode = ''">{{ t('common.cancel') }}</button>
+          <button type="submit" class="btn danger sm" :disabled="submitting || !rejectReason.trim()">{{ t('admin.modalConfirmReject') }}</button>
+        </div>
+      </form>
+
+      <div v-else-if="actionMode === 'delete'" class="action-box">
+        <div class="action-label">{{ t('detail.confirmDeletePrompt') }}</div>
+        <div class="action-btns">
+          <button type="button" class="btn secondary sm" :disabled="submitting" @click="actionMode = ''">{{ t('common.cancel') }}</button>
+          <button type="button" class="btn danger sm" :disabled="submitting" @click="submitDelete">{{ t('admin.modalConfirmDelete') }}</button>
+        </div>
+      </div>
+
+      <form v-else-if="actionMode === 'cancel'" class="action-box" @submit.prevent="submitSelfCancel">
+        <label class="action-label">{{ t('detail.cancelEmpIdPrompt') }}</label>
+        <input v-model="cancelEmpId" type="text" class="input" required :placeholder="t('booking.empIdPlaceholder')" />
+        <div class="action-btns">
+          <button type="button" class="btn secondary sm" :disabled="submitting" @click="actionMode = ''">{{ t('common.cancel') }}</button>
+          <button type="submit" class="btn danger sm" :disabled="submitting || !cancelEmpId.trim()">{{ t('detail.confirmCancelBtn') }}</button>
+        </div>
+      </form>
+
       <div class="modal-actions">
-        <button class="btn" @click="$emit('close')">{{ t('common.close') }}</button>
+        <div class="action-group">
+          <template v-if="isAdmin && booking.status === 'PENDING'">
+            <button type="button" class="btn sm" :disabled="submitting" @click="submitApprove">{{ t('admin.approve') }}</button>
+            <button type="button" class="btn danger sm" :disabled="submitting" @click="openReject">{{ t('admin.reject') }}</button>
+          </template>
+          <button
+            v-if="isStaff && booking.status === 'APPROVED'"
+            type="button"
+            class="btn danger sm"
+            :disabled="submitting"
+            @click="openDelete"
+          >
+            {{ t('detail.deleteScheduleBtn') }}
+          </button>
+          <button
+            v-if="!isAdmin && booking.status === 'APPROVED'"
+            type="button"
+            class="btn danger sm"
+            :disabled="submitting"
+            @click="openSelfCancel"
+          >
+            {{ t('detail.cancelMyBooking') }}
+          </button>
+          <span v-if="!isStaff && booking.status === 'PENDING'" class="pending-hint">
+            {{ t('status.pendingNoCancel') }}
+          </span>
+        </div>
+        <button class="btn secondary" :disabled="submitting" @click="$emit('close')">{{ t('common.close') }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { gasPost } from '../services/api'
+import LoadingSpinner from './LoadingSpinner.vue'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
@@ -57,7 +117,117 @@ const props = defineProps({
   rooms: { type: Array, required: true }
 })
 
-defineEmits(['close'])
+const emit = defineEmits(['close', 'updated'])
+
+const adminToken = ref(localStorage.getItem('ss_token') || '')
+const adminUser = ref((() => {
+  try { return JSON.parse(localStorage.getItem('ss_user') || 'null') } catch { return null }
+})())
+
+const isStaff = computed(() => Boolean(adminToken.value && adminUser.value))
+const isAdmin = computed(() =>
+  Boolean(adminToken.value && adminUser.value && (adminUser.value.role === 'admin' || adminUser.value.role === 'superadmin'))
+)
+
+const submitting = ref(false)
+const loadingText = ref('')
+const errMsg = ref('')
+const actionMode = ref('')
+const rejectReason = ref('')
+const cancelEmpId = ref(localStorage.getItem('ss_saved_empId') || '')
+
+function openReject() {
+  errMsg.value = ''
+  rejectReason.value = t('admin.defaultRejectReason')
+  actionMode.value = 'reject'
+}
+
+function openDelete() {
+  errMsg.value = ''
+  actionMode.value = 'delete'
+}
+
+function openSelfCancel() {
+  errMsg.value = ''
+  if (!cancelEmpId.value) {
+    cancelEmpId.value = localStorage.getItem('ss_saved_empId') || ''
+  }
+  actionMode.value = 'cancel'
+}
+
+function clearAuthIfExpired(err) {
+  if (err?.code === 'UNAUTHORIZED' || err?.code === 'SESSION_EXPIRED') {
+    adminToken.value = ''
+    adminUser.value = null
+  }
+}
+
+async function submitApprove() {
+  errMsg.value = ''
+  loadingText.value = t('admin.loadingPending')
+  submitting.value = true
+  try {
+    await gasPost('approveApply', { bookingId: props.booking.bookingId }, adminToken.value)
+    emit('updated')
+    emit('close')
+  } catch (err) {
+    clearAuthIfExpired(err)
+    errMsg.value = err.message
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function submitReject() {
+  if (!rejectReason.value.trim()) return
+  errMsg.value = ''
+  loadingText.value = t('admin.loadingReject')
+  submitting.value = true
+  try {
+    await gasPost('rejectApply', { bookingId: props.booking.bookingId, reason: rejectReason.value.trim() }, adminToken.value)
+    emit('updated')
+    emit('close')
+  } catch (err) {
+    clearAuthIfExpired(err)
+    errMsg.value = err.message
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function submitDelete() {
+  errMsg.value = ''
+  loadingText.value = t('admin.loadingDeleteSchedule')
+  submitting.value = true
+  try {
+    await gasPost('deleteBooking', { bookingId: props.booking.bookingId }, adminToken.value)
+    emit('updated')
+    emit('close')
+  } catch (err) {
+    clearAuthIfExpired(err)
+    errMsg.value = err.message
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function submitSelfCancel() {
+  const emp = cancelEmpId.value.trim()
+  if (!emp) return
+  errMsg.value = ''
+  loadingText.value = t('detail.cancelling')
+  submitting.value = true
+  try {
+    await gasPost('requestCancel', { bookingId: props.booking.bookingId, empId: emp })
+    localStorage.setItem('ss_saved_empId', emp.toUpperCase())
+    emit('updated')
+    emit('close')
+  } catch (err) {
+    errMsg.value = err.message || t('status.cancelFailed')
+  } finally {
+    submitting.value = false
+  }
+}
 
 const roomName = computed(() =>
   props.rooms.find((r) => r.roomId === props.booking.roomId)?.name || props.booking.roomId
@@ -144,6 +314,38 @@ function formatSubRooms(ids) {
 }
 .modal-actions {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.action-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.action-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.action-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.action-btns {
+  display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+.pending-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
 }
 </style>

@@ -122,7 +122,13 @@ const messages = {
       borrower: '借用人',
       keyAlert: '⚠ 非上班時段提醒：本場次（假日、07:00 起或 17:00 後結束）需提前借用鑰匙。',
       unusedAlert: 'ℹ 本場次已標記為「實際未使用 (No-show)」。',
-      subPrefix: '分組室 '
+      subPrefix: '分組室 ',
+      cancelMyBooking: '取消我的預約',
+      cancelEmpIdPrompt: '請輸入原申請人的員工編號以驗證取消：',
+      confirmCancelBtn: '確認取消預約',
+      deleteScheduleBtn: '刪除排程',
+      confirmDeletePrompt: '確定要刪除此筆排程嗎？',
+      cancelling: '取消預約中...'
     },
     booking: {
       modalTitle: '線上空間借用申請',
@@ -307,6 +313,7 @@ const messages = {
       endTimePlaceholder: '結束時間',
       slotConflictWarn: '所選時段包含已借出、審核中或休館時段，請重新點選可用時段。',
       subOccupiedTag: '（已借出）',
+      subOfflineTag: '（未開放線上）',
       subDefaultPrefix: '分組室 ',
       closedDefault: '休館維護',
       closedTooltip: '休館維護：{reason}',
@@ -359,7 +366,13 @@ const messages = {
       modalReasonLabel: '駁回原因 *',
       modalReasonRequired: '請輸入駁回原因',
       modalConfirmReject: '確認駁回',
-      modalConfirmDelete: '確認刪除'
+      modalConfirmDelete: '確認刪除',
+      loadingCheckImport: '檢查匯入衝突中...',
+      loadingCommitImport: '批次寫入排程中...',
+      loadingClosed: '載入休館時段中...',
+      loadingAddClosed: '新增休館時段中...',
+      loadingStats: '載入使用率統計中...',
+      loadingSyncCal: '同步 Google 日曆中...'
     }
   },
   en: {
@@ -479,7 +492,13 @@ const messages = {
       borrower: 'Borrower',
       keyAlert: '⚠ Off-hours Notice: Key pickup is required in advance for holidays, 07:00 starts, or after 17:00.',
       unusedAlert: 'ℹ This booking has been marked as No-show.',
-      subPrefix: 'Room '
+      subPrefix: 'Room ',
+      cancelMyBooking: 'Cancel My Booking',
+      cancelEmpIdPrompt: 'Enter the applicant employee ID to confirm cancellation:',
+      confirmCancelBtn: 'Confirm Cancel',
+      deleteScheduleBtn: 'Delete Booking',
+      confirmDeletePrompt: 'Are you sure you want to delete this booking?',
+      cancelling: 'Cancelling...'
     },
     booking: {
       modalTitle: 'Online Space Booking',
@@ -664,6 +683,7 @@ const messages = {
       endTimePlaceholder: 'End time',
       slotConflictWarn: 'Selected range includes booked, pending, or closed hours. Please pick available hours.',
       subOccupiedTag: ' (Booked)',
+      subOfflineTag: ' (Admin only)',
       subDefaultPrefix: 'Group Room ',
       closedDefault: 'Closed',
       closedTooltip: 'Closed: {reason}',
@@ -716,7 +736,13 @@ const messages = {
       modalReasonLabel: 'Rejection Reason *',
       modalReasonRequired: 'Please enter a rejection reason',
       modalConfirmReject: 'Confirm Reject',
-      modalConfirmDelete: 'Confirm Delete'
+      modalConfirmDelete: 'Confirm Delete',
+      loadingCheckImport: 'Checking import conflicts...',
+      loadingCommitImport: 'Importing bookings...',
+      loadingClosed: 'Loading closed periods...',
+      loadingAddClosed: 'Adding closed period...',
+      loadingStats: 'Loading usage stats...',
+      loadingSyncCal: 'Syncing Google Calendar...'
     }
   }
 }

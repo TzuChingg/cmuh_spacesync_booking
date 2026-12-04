@@ -88,7 +88,7 @@
                     :colspan="cell.span"
                     class="bk-cell"
                     :class="{
-                      'pending-stripe': cell.booking.status === 'PENDING',
+                      'pending-stripe': cell.hasPending || cell.booking.status === 'PENDING',
                       'sp-cell': room.restrictedUnit === 'SP_ONLY'
                     }"
                     @click="handleBookingCellClick(dInfo.date, room, cell)"
@@ -130,10 +130,11 @@
                       v-if="cell.booking"
                       :colspan="cell.span"
                       class="bk-cell"
-                      :class="{ 'pending-stripe': cell.booking.status === 'PENDING' }"
+                      :class="{ 'pending-stripe': cell.hasPending || cell.booking.status === 'PENDING' }"
                       @click="$emit('view-booking', cell.booking)"
                     >
                       <div class="bk-title">
+                        <span v-if="cell.overlapCount > 1" class="multi-badge">{{ t('timeline.multiBadge', { count: cell.overlapCount }) }}</span>
                         {{ cell.booking.title }}
                         <span v-if="cell.booking.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
                       </div>
@@ -370,21 +371,27 @@ function buildRowCells(dateStr, roomId, subRoomId) {
   while (h < 24) {
     const matches = list.filter((b) => b.startHour <= h && b.endHour > h)
     if (matches.length > 0) {
-      const first = matches[0]
-      const maxEnd = subRoomId === null
-        ? Math.max(...matches.map((m) => Math.min(24, m.endHour)))
-        : Math.min(24, first.endHour)
-      const span = maxEnd - h
+      let nextChange = 24
+      matches.forEach((m) => {
+        if (m.endHour > h && m.endHour < nextChange) nextChange = m.endHour
+      })
+      list.forEach((b) => {
+        if (b.startHour > h && b.startHour < nextChange) nextChange = b.startHour
+      })
+      const span = Math.max(1, nextChange - h)
+      const pendingMatch = matches.find((m) => m.status === 'PENDING')
+      const displayBooking = (subRoomId !== null && pendingMatch) ? pendingMatch : matches[0]
       cells.push({
-        key: `${dateStr}-${h}-bk-${first.bookingId}`,
-        booking: first,
+        key: `${dateStr}-${h}-bk-${displayBooking.bookingId}`,
+        booking: displayBooking,
+        hasPending: matches.some((m) => m.status === 'PENDING'),
         overlapCount: matches.length,
         span,
         hour: h
       })
       h += span
     } else {
-      cells.push({ key: `${dateStr}-${h}-empty`, booking: null, overlapCount: 0, span: 1, hour: h })
+      cells.push({ key: `${dateStr}-${h}-empty`, booking: null, hasPending: false, overlapCount: 0, span: 1, hour: h })
       h += 1
     }
   }

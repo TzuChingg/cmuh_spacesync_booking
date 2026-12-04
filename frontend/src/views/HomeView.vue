@@ -134,6 +134,7 @@
       :booking="detailBooking"
       :rooms="publicData.rooms"
       @close="detailBooking = null"
+      @updated="loadData({ silent: true, force: true })"
     />
   </div>
 </template>
