@@ -1,6 +1,6 @@
 <template>
   <div>
-    <LoadingSpinner v-if="loading" modal />
+    <LoadingSpinner v-if="loading" overlay />
 
     <!-- API 狀態與動作列 -->
     <div v-if="apiError" class="banner warn-banner">
