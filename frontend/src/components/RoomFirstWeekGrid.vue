@@ -175,7 +175,7 @@ function closedReasonAt(roomId, dateStr, hour) {
     Number(c.startHour) <= hour &&
     Number(c.endHour) > hour
   )
-  return hit ? (hit.reason || '休館維護') : ''
+  return hit ? (hit.reason || t('week.closedMini')) : ''
 }
 
 function handleEmptyClick(dateStr, hour) {

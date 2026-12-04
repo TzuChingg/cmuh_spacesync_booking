@@ -7,9 +7,9 @@
       <h2>{{ t('admin.loginTitle') }}</h2>
       <form class="form-col" @submit.prevent="login">
         <label>{{ t('admin.empId') }}</label>
-        <input v-model="empId" type="text" class="input" required placeholder="admin01" />
+        <input v-model="empId" type="text" class="input" required :placeholder="t('admin.empIdPlaceholder')" />
         <label>{{ t('admin.password') }}</label>
-        <input v-model="password" type="password" class="input" required placeholder="Admin1234!" />
+        <input v-model="password" type="password" class="input" required :placeholder="t('admin.passwordPlaceholder')" />
         <div v-if="authError" class="err-text">{{ authError }}</div>
         <button class="btn" type="submit" :disabled="loading">{{ t('admin.loginBtn') }}</button>
       </form>
@@ -54,7 +54,7 @@
           </div>
           <div class="row-actions">
             <button class="btn sm" @click="approve(item.applyId)">{{ t('admin.approve') }}</button>
-            <button class="btn sm danger" @click="reject(item.applyId)">{{ t('admin.reject') }}</button>
+            <button class="btn sm danger" @click="reject(item)">{{ t('admin.reject') }}</button>
           </div>
         </div>
       </div>
@@ -67,32 +67,32 @@
               <option v-for="r in roomsList" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
             </select>
             <input v-model="newBk.date" type="date" class="input sm-w" required />
-            <select v-model="newBk.startHour" class="select sm-w" aria-label="開始時間">
-              <option :value="null" disabled>開始時間</option>
+            <select v-model="newBk.startHour" class="select sm-w" :aria-label="t('admin.startTimeAria')">
+              <option :value="null" disabled>{{ t('admin.startTimePlaceholder') }}</option>
               <option v-for="h in HOURS" :key="h" :value="h" :disabled="!getHourStatus(h).clickable">{{ pad2(h) }}:00</option>
             </select>
             <span>～</span>
-            <select v-model="newBk.endHour" class="select sm-w" aria-label="結束時間" :disabled="!Number.isInteger(newBk.startHour)">
-              <option :value="null" disabled>結束時間</option>
+            <select v-model="newBk.endHour" class="select sm-w" :aria-label="t('admin.endTimeAria')" :disabled="!Number.isInteger(newBk.startHour)">
+              <option :value="null" disabled>{{ t('admin.endTimePlaceholder') }}</option>
               <option v-for="h in endHoursOptions" :key="h" :value="h" :disabled="isEndHourDisabled(h)">{{ pad2(h) }}:00</option>
             </select>
-            <input v-model="newBk.title" type="text" class="input md-w" placeholder="活動名稱" required />
-            <input v-model="newBk.unit" type="text" class="input sm-w" placeholder="單位" required />
-            <input v-model="newBk.borrowerName" type="text" class="input sm-w" placeholder="借用人" required />
-            <button class="btn sm" type="submit" :disabled="!canSubmitDirectBooking">＋ 直接登記</button>
+            <input v-model="newBk.title" type="text" class="input md-w" :placeholder="t('admin.titlePlaceholder')" required />
+            <input v-model="newBk.unit" type="text" class="input sm-w" :placeholder="t('admin.unitPlaceholder')" required />
+            <input v-model="newBk.borrowerName" type="text" class="input sm-w" :placeholder="t('admin.borrowerPlaceholder')" required />
+            <button class="btn sm" type="submit" :disabled="!canSubmitDirectBooking">{{ t('admin.directBookBtn') }}</button>
           </div>
 
           <!-- 當日空間即時狀態條（07:00-23:00） -->
           <div class="strip-wrap">
             <div class="strip-meta">
               <span class="muted">
-                <strong>{{ selectedScheduleRoom?.name || newBk.roomId }}</strong> · {{ newBk.date }} 即時狀態條（點選空白格設定起訖時間）
+                <strong>{{ selectedScheduleRoom?.name || newBk.roomId }}</strong> · {{ newBk.date }} {{ t('admin.stripHint') }}
               </span>
               <span class="strip-legend">
-                <span><i class="lg lg-free"></i> 可約</span>
-                <span><i class="lg lg-approved"></i> 已借</span>
-                <span><i class="lg lg-pending"></i> 審核中</span>
-                <span><i class="lg lg-closed"></i> 休館</span>
+                <span><i class="lg lg-free"></i> {{ t('admin.stFree') }}</span>
+                <span><i class="lg lg-approved"></i> {{ t('admin.stApproved') }}</span>
+                <span><i class="lg lg-pending"></i> {{ t('admin.stPending') }}</span>
+                <span><i class="lg lg-closed"></i> {{ t('admin.stClosed') }}</span>
               </span>
             </div>
             <div class="admin-hour-strip">
@@ -114,17 +114,17 @@
               </button>
             </div>
             <div v-if="hasScheduleSlotConflict" class="muted" style="color: var(--danger); margin-top: 6px; font-weight: 700">
-              所選時段包含已借出、審核中或休館時段，請重新點選可用時段。
+              {{ t('admin.slotConflictWarn') }}
             </div>
           </div>
 
           <!-- 子空間多選列 -->
           <div v-if="selectedScheduleRoom?.hasSubRooms" class="subroom-box">
             <div class="sub-head">
-              <span class="muted"><strong>選擇子空間（可複選）：</strong></span>
+              <span class="muted"><strong>{{ t('admin.subSelectLabel') }}</strong></span>
               <div class="row-actions">
-                <button type="button" class="btn secondary sm" @click="selectAllAvailableScheduleSubs">全選可用</button>
-                <button type="button" class="btn secondary sm" @click="newBk.subRooms = []">清空</button>
+                <button type="button" class="btn secondary sm" @click="selectAllAvailableScheduleSubs">{{ t('admin.selectAllSub') }}</button>
+                <button type="button" class="btn secondary sm" @click="newBk.subRooms = []">{{ t('common.clear') }}</button>
               </div>
             </div>
             <div class="sub-grid">
@@ -137,17 +137,17 @@
                 :disabled="occupiedScheduleSubIds.has(sub.id)"
                 @click="toggleScheduleSub(sub.id)"
               >
-                {{ sub.label || ('分組室 ' + pad2(sub.id)) }}
-                <template v-if="occupiedScheduleSubIds.has(sub.id)">（已借出）</template>
+                {{ sub.label || (t('admin.subDefaultPrefix') + pad2(sub.id)) }}
+                <template v-if="occupiedScheduleSubIds.has(sub.id)">{{ t('admin.subOccupiedTag') }}</template>
               </button>
             </div>
           </div>
         </form>
 
         <div class="filter-row">
-          <label class="muted">篩選日期：</label>
+          <label class="muted">{{ t('admin.filterDate') }}</label>
           <input v-model="scheduleDateFilter" type="date" class="input sm-w" />
-          <button class="btn secondary sm" @click="scheduleDateFilter = ''">顯示全部</button>
+          <button class="btn secondary sm" @click="scheduleDateFilter = ''">{{ t('admin.showAll') }}</button>
         </div>
 
         <div v-for="bk in filteredBookings" :key="bk.bookingId" class="pending-row">
@@ -157,25 +157,25 @@
           </div>
           <div class="row-actions">
             <button class="btn sm secondary" @click="toggleUnused(bk)">
-              {{ bk.isUnused ? '取消 No-show' : '標記未使用' }}
+              {{ bk.isUnused ? t('admin.unmarkUnused') : t('admin.markUnused') }}
             </button>
-            <button class="btn sm danger" @click="removeBooking(bk.bookingId)">刪除</button>
+            <button class="btn sm danger" @click="removeBooking(bk)">{{ t('admin.remove') }}</button>
           </div>
         </div>
       </div>
 
       <!-- 3. 批次匯入 (CSV) -->
       <div v-if="tab === 'import'">
-        <p class="muted">格式：<code>roomId,date,startHour,endHour,title,unit,borrowerName,subRooms</code>（每行一筆）</p>
-        <textarea v-model="csvText" class="textarea" rows="5" placeholder="R01,2026-12-28,9,12,年終教學檢討會,某教學單位,王小明,"></textarea>
+        <p class="muted">{{ t('admin.csvFormatHint') }}</p>
+        <textarea v-model="csvText" class="textarea" rows="5" placeholder="R01,2026-12-28,9,12,Event,Unit,Borrower,"></textarea>
         <div class="row-actions" style="margin-top: 10px">
-          <button class="btn secondary sm" @click="checkImport">衝突預檢</button>
-          <button class="btn sm" :disabled="importRows.length === 0" @click="commitImport">確認批次寫入</button>
+          <button class="btn secondary sm" @click="checkImport">{{ t('admin.checkImport') }}</button>
+          <button class="btn sm" :disabled="importRows.length === 0" @click="commitImport">{{ t('admin.commitImport') }}</button>
         </div>
         <div v-if="importChecks.length > 0" class="import-preview">
           <div v-for="c in importChecks" :key="c.index" class="pending-row">
-            <span>第 {{ c.index + 1 }} 筆：{{ importRows[c.index]?.title }} ({{ importRows[c.index]?.date }})</span>
-            <span class="badge" :class="c.ok ? 'ok' : 'danger'">{{ c.ok ? '可匯入' : c.message }}</span>
+            <span>{{ t('admin.importRowLabel', { index: c.index + 1, title: importRows[c.index]?.title || '', date: importRows[c.index]?.date || '' }) }}</span>
+            <span class="badge" :class="c.ok ? 'ok' : 'danger'">{{ c.ok ? t('admin.canImport') : c.message }}</span>
           </div>
         </div>
       </div>
@@ -184,20 +184,23 @@
       <div v-if="tab === 'closed'">
         <form class="inline-form" @submit.prevent="addClosed">
           <select v-model="newClosed.roomId" class="select sm-w">
-            <option value="*">全館 (*)</option>
+            <option value="*">{{ t('admin.allSpaces') }}</option>
             <option v-for="r in roomsList" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
           </select>
           <input v-model="newClosed.startDate" type="date" class="input sm-w" required />
           <input v-model="newClosed.endDate" type="date" class="input sm-w" required />
           <input v-model.number="newClosed.startHour" type="number" min="7" max="23" class="input xs-w" required />
           <input v-model.number="newClosed.endHour" type="number" min="8" max="24" class="input xs-w" required />
-          <input v-model="newClosed.reason" type="text" class="input md-w" placeholder="維護／休館原因" required />
-          <button class="btn sm" type="submit">新增休館</button>
+          <input v-model="newClosed.reason" type="text" class="input md-w" :placeholder="t('admin.closedReasonPlaceholder')" required />
+          <button class="btn sm" type="submit">{{ t('admin.addClosed') }}</button>
         </form>
         <div v-for="c in closedList" :key="c.closedId" class="pending-row">
           <div>
             <strong>{{ c.roomId }}</strong> · {{ String(c.startDate).slice(0, 10) }} ～ {{ String(c.endDate).slice(0, 10) }} ({{ c.startHour }}:00-{{ c.endHour }}:00)
             <div class="muted">{{ c.reason }}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn sm danger" :disabled="loading" @click="deleteClosed(c)">{{ t('admin.remove') }}</button>
           </div>
         </div>
       </div>
@@ -205,11 +208,11 @@
       <!-- 5. 使用率統計 -->
       <div v-if="tab === 'stats'">
         <div class="row-actions" style="margin-bottom: 10px">
-          <button class="btn secondary sm" @click="exportStatsCsv">⬇ 匯出統計 CSV</button>
+          <button class="btn secondary sm" @click="exportStatsCsv">{{ t('admin.exportCsv') }}</button>
         </div>
         <div v-for="s in statsList" :key="s.roomId" class="pending-row">
           <strong>{{ s.roomId }}</strong>
-          <span>場次：{{ s.count }} ｜ 總時數：{{ s.totalHours }} 小時 ｜ 未使用：{{ s.unusedCount }}</span>
+          <span>{{ t('admin.statsRow', { count: s.count, hours: s.totalHours, unused: s.unusedCount }) }}</span>
         </div>
       </div>
 
@@ -250,6 +253,55 @@
         </form>
       </div>
     </section>
+
+    <!-- Bootstrap 5 操作確認／駁回彈窗 -->
+    <div
+      v-if="actionModal.open"
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0, 0, 0, 0.55); z-index: 1055;"
+      @click.self="closeActionModal"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content admin-bs-modal">
+          <div class="modal-header" style="border-color: var(--line)">
+            <h5 class="modal-title fw-bold">{{ actionModal.title }}</h5>
+            <button type="button" class="btn-close" :aria-label="t('common.close')" @click="closeActionModal"></button>
+          </div>
+          <form @submit.prevent="submitActionModal">
+            <div class="modal-body">
+              <p v-if="actionModal.message" class="mb-3">{{ actionModal.message }}</p>
+              <div v-if="actionModal.details.length" class="rounded-3 p-3 mb-3" style="background: var(--surface-elevated); border: 1px solid var(--line);">
+                <div v-for="(row, idx) in actionModal.details" :key="idx" class="d-flex justify-content-between gap-3 py-1 small">
+                  <span class="muted">{{ row.label }}</span>
+                  <strong class="text-end">{{ row.value }}</strong>
+                </div>
+              </div>
+              <div v-if="actionModal.requireReason">
+                <label class="form-label fw-bold small">{{ t('admin.modalReasonLabel') }}</label>
+                <textarea
+                  v-model="actionModal.reason"
+                  class="form-control textarea"
+                  rows="3"
+                  required
+                  :placeholder="t('admin.modalReasonRequired')"
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer" style="border-color: var(--line)">
+              <button type="button" class="btn secondary sm" :disabled="loading" @click="closeActionModal">
+                {{ t('common.cancel') }}
+              </button>
+              <button type="submit" class="btn danger sm" :disabled="loading || (actionModal.requireReason && !actionModal.reason.trim())">
+                {{ actionModal.confirmText }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -448,7 +500,7 @@ function handleAuthExpired(e) {
   user.value = null
   errMsg.value = ''
   msg.value = ''
-  authError.value = e?.detail?.message || '登入已逾時，請重新登入'
+  authError.value = e?.detail?.message || t('admin.msgAuthExpired')
 }
 
 onMounted(() => {
@@ -507,10 +559,10 @@ async function loadPending() {
 
 async function approve(applyId) {
   clearAlerts()
-  await runWithLoading('核准申請中...', async () => {
+  await runWithLoading(t('admin.loadingPending'), async () => {
     try {
       await gasPost('approveApply', { applyId }, token.value)
-      msg.value = `已核准 ${applyId}`
+      msg.value = t('admin.msgApproved', { id: applyId })
       await Promise.all([loadPending(), loadData({ silent: true, force: true })])
     } catch (err) {
       errMsg.value = err.message
@@ -518,32 +570,37 @@ async function approve(applyId) {
   })
 }
 
-async function reject(applyId) {
-  const reason = prompt('請輸入駁回原因：', '時段衝突或不符合規定')
-  if (!reason) return
-  clearAlerts()
-  await runWithLoading('駁回申請中...', async () => {
-    try {
-      await gasPost('rejectApply', { applyId, reason }, token.value)
-      msg.value = `已駁回 ${applyId}`
-      await Promise.all([loadPending(), loadData({ silent: true, force: true })])
-    } catch (err) {
-      errMsg.value = err.message
-    }
+function reject(item) {
+  openActionModal({
+    mode: 'reject',
+    title: t('admin.modalRejectTitle'),
+    message: '',
+    details: [
+      { label: t('admin.modalCaseId'), value: item.applyId },
+      { label: t('admin.modalEventTitle'), value: item.title },
+      { label: t('admin.modalUnit'), value: item.unit },
+      { label: t('admin.modalSpace'), value: item.roomId },
+      { label: t('admin.modalDateTime'), value: `${item.date} ${pad2(item.startHour)}:00-${pad2(item.endHour)}:00` }
+    ],
+    requireReason: true,
+    reason: t('admin.defaultRejectReason'),
+    confirmText: t('admin.modalConfirmReject'),
+    target: item
   })
 }
 
-async function rejectAllExpired() {
-  if (!confirm(`確定一次駁回所有 ${expiredPendingCount.value} 筆已過期的待審核申請嗎？`)) return
-  clearAlerts()
-  await runWithLoading('批次駁回過期申請中...', async () => {
-    try {
-      const res = await gasPost('rejectExpiredApplies', {}, token.value)
-      msg.value = `已完成清理，共駁回 ${res.rejectedCount || 0} 筆過期申請`
-      await Promise.all([loadPending(), loadData({ silent: true, force: true })])
-    } catch (err) {
-      errMsg.value = err.message
-    }
+function rejectAllExpired() {
+  openActionModal({
+    mode: 'rejectExpired',
+    title: t('admin.modalConfirmTitle'),
+    message: t('admin.confirmRejectExpired', { count: expiredPendingCount.value }),
+    details: [
+      { label: t('admin.modalExpiredCount'), value: String(expiredPendingCount.value) }
+    ],
+    requireReason: false,
+    reason: '',
+    confirmText: t('admin.modalConfirmReject'),
+    target: null
   })
 }
 
@@ -560,13 +617,13 @@ function getClosedReasonAt(roomId, dateStr, hour) {
     Number(c.startHour) <= hour &&
     Number(c.endHour) > hour
   )
-  return hit ? (hit.reason || '休館維護') : ''
+  return hit ? (hit.reason || t('admin.closedDefault')) : ''
 }
 
 function getHourStatus(hour) {
   const closedReason = getClosedReasonAt(newBk.roomId, newBk.date, hour)
   if (closedReason) {
-    return { type: 'closed', label: '休館', clickable: false, title: `休館維護：${closedReason}` }
+    return { type: 'closed', label: t('admin.stClosed'), clickable: false, title: t('admin.closedTooltip', { reason: closedReason }) }
   }
 
   const hits = bookingsList.value.filter(
@@ -580,7 +637,7 @@ function getHourStatus(hour) {
   )
 
   if (hits.length === 0) {
-    return { type: 'free', label: '可約', clickable: true, title: `${pad2(hour)}:00-${pad2(hour + 1)}:00 可登記` }
+    return { type: 'free', label: t('admin.stFree'), clickable: true, title: t('admin.freeTitle', { start: pad2(hour), end: pad2(hour + 1) }) }
   }
 
   if (selectedScheduleRoom.value?.hasSubRooms) {
@@ -593,15 +650,15 @@ function getHourStatus(hour) {
     })
     const allBusy = hasWholeRoom || (openSubs.length > 0 && openSubs.every((s) => occSet.has(s.id)))
     if (!allBusy) {
-      return { type: 'partial', label: '部分已借', clickable: true, title: '部分已借（可選剩餘子空間）' }
+      return { type: 'partial', label: t('admin.stPartial'), clickable: true, title: t('admin.partialTitle') }
     }
   }
 
   const hasPending = hits.some((b) => b.status === 'PENDING')
   if (hasPending) {
-    return { type: 'pending', label: '審核中', clickable: false, title: `${hits[0].title}（審核中，請至待審核分頁處理）` }
+    return { type: 'pending', label: t('admin.stPending'), clickable: false, title: t('admin.pendingTitle', { title: hits[0].title }) }
   }
-  return { type: 'approved', label: hits[0].title.slice(0, 4), clickable: false, title: `${hits[0].title}（已核准）` }
+  return { type: 'approved', label: hits[0].title.slice(0, 4), clickable: false, title: t('admin.approvedTitle', { title: hits[0].title }) }
 }
 
 function isEndHourDisabled(endH) {
@@ -650,7 +707,7 @@ function selectAllAvailableScheduleSubs() {
 async function loadSchedule() {
   clearAlerts()
   tab.value = 'schedule'
-  await runWithLoading('載入排程資料中...', async () => {
+  await runWithLoading(t('admin.loadingSchedule'), async () => {
     try {
       const pub = await gasGet('getPublicData')
       roomsList.value = pub.rooms || []
@@ -665,21 +722,22 @@ async function loadSchedule() {
 async function createDirectBooking() {
   clearAlerts()
   if (!hasScheduleTimePicked.value) {
-    errMsg.value = '請先選擇借用時段。'
+    errMsg.value = t('admin.errSelectSlot')
     return
   }
   if (hasScheduleSlotConflict.value) {
-    errMsg.value = '所選時段包含已借出、審核中或休館時段，請重新選擇。'
+    errMsg.value = t('admin.errSlotConflict')
     return
   }
   if (selectedScheduleRoom.value?.hasSubRooms && newBk.subRooms.length === 0) {
-    errMsg.value = '請至少選擇一間開放且尚未被借用的子空間。'
+    errMsg.value = t('admin.errSelectSub')
     return
   }
-  await runWithLoading('登記排程中...', async () => {
+  await runWithLoading(t('admin.loadingDirectBook'), async () => {
     try {
+      const createdTitle = newBk.title
       await gasPost('saveBooking', { ...newBk }, token.value)
-      msg.value = `已直接登記「${newBk.title}」`
+      msg.value = t('admin.msgDirectBooked', { title: createdTitle })
       newBk.title = ''
       newBk.startHour = null
       newBk.endHour = null
@@ -694,10 +752,10 @@ async function createDirectBooking() {
 
 async function toggleUnused(bk) {
   clearAlerts()
-  await runWithLoading('更新狀態中...', async () => {
+  await runWithLoading(t('admin.loadingUpdateStatus'), async () => {
     try {
       await gasPost('markUnused', { bookingId: bk.bookingId, isUnused: !bk.isUnused }, token.value)
-      msg.value = '已更新使用狀態'
+      msg.value = t('admin.msgStatusUpdated')
       await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
     } catch (err) {
       errMsg.value = err.message
@@ -705,17 +763,21 @@ async function toggleUnused(bk) {
   })
 }
 
-async function removeBooking(bookingId) {
-  if (!confirm('確定刪除此筆排程？')) return
-  clearAlerts()
-  await runWithLoading('刪除排程中...', async () => {
-    try {
-      await gasPost('deleteBooking', { bookingId }, token.value)
-      msg.value = '已移至回收桶'
-      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
-    } catch (err) {
-      errMsg.value = err.message
-    }
+function removeBooking(bk) {
+  openActionModal({
+    mode: 'deleteBooking',
+    title: t('admin.modalConfirmTitle'),
+    message: t('admin.confirmDeleteSchedule'),
+    details: [
+      { label: t('admin.modalEventTitle'), value: bk.title },
+      { label: t('admin.modalSpace'), value: bk.roomId },
+      { label: t('admin.modalDateTime'), value: `${bk.date} ${pad2(bk.startHour)}:00-${pad2(bk.endHour)}:00` },
+      { label: t('admin.modalBorrower'), value: `${bk.unit} · ${bk.borrowerName}` }
+    ],
+    requireReason: false,
+    reason: '',
+    confirmText: t('admin.modalConfirmDelete'),
+    target: bk
   })
 }
 
@@ -753,7 +815,7 @@ async function commitImport() {
   clearAlerts()
   try {
     const res = await gasPost('commitImport', { rows: importRows.value }, token.value)
-    msg.value = `批次匯入完成，共寫入 ${res.createdCount} 筆`
+    msg.value = t('admin.msgImported', { count: res.createdCount })
     csvText.value = ''
     importRows.value = []
     importChecks.value = []
@@ -779,11 +841,107 @@ async function addClosed() {
   clearAlerts()
   try {
     await gasPost('manageClosedPeriods', { op: 'add', ...newClosed }, token.value)
-    msg.value = '已新增休館／維護時段'
+    msg.value = t('admin.msgAddedClosed')
     newClosed.reason = ''
     await Promise.all([loadClosed(), loadData({ silent: true, force: true })])
   } catch (err) {
     errMsg.value = err.message
+  }
+}
+
+function deleteClosed(c) {
+  openActionModal({
+    mode: 'deleteClosed',
+    title: t('admin.modalConfirmTitle'),
+    message: t('admin.confirmDeleteClosed'),
+    details: [
+      { label: t('admin.modalSpace'), value: c.roomId },
+      { label: t('admin.modalDateTime'), value: `${String(c.startDate).slice(0, 10)} ～ ${String(c.endDate).slice(0, 10)} (${c.startHour}:00-${c.endHour}:00)` },
+      { label: t('admin.modalClosedReason'), value: c.reason || '-' }
+    ],
+    requireReason: false,
+    reason: '',
+    confirmText: t('admin.modalConfirmDelete'),
+    target: c
+  })
+}
+
+const actionModal = reactive({
+  open: false,
+  mode: '',
+  title: '',
+  message: '',
+  details: [],
+  requireReason: false,
+  reason: '',
+  confirmText: '',
+  target: null
+})
+
+function openActionModal(cfg) {
+  actionModal.mode = cfg.mode
+  actionModal.title = cfg.title
+  actionModal.message = cfg.message || ''
+  actionModal.details = cfg.details || []
+  actionModal.requireReason = Boolean(cfg.requireReason)
+  actionModal.reason = cfg.reason || ''
+  actionModal.confirmText = cfg.confirmText
+  actionModal.target = cfg.target || null
+  actionModal.open = true
+}
+
+function closeActionModal() {
+  if (loading.value) return
+  actionModal.open = false
+  actionModal.target = null
+}
+
+async function submitActionModal() {
+  const { mode, reason, target } = actionModal
+  if (actionModal.requireReason && !reason.trim()) return
+  actionModal.open = false
+  clearAlerts()
+
+  if (mode === 'reject' && target) {
+    await runWithLoading(t('admin.loadingReject'), async () => {
+      try {
+        await gasPost('rejectApply', { applyId: target.applyId, reason: reason.trim() }, token.value)
+        msg.value = t('admin.msgRejected', { id: target.applyId })
+        await Promise.all([loadPending(), loadData({ silent: true, force: true })])
+      } catch (err) {
+        errMsg.value = err.message
+      }
+    })
+  } else if (mode === 'rejectExpired') {
+    await runWithLoading(t('admin.loadingRejectExpired'), async () => {
+      try {
+        const res = await gasPost('rejectExpiredApplies', {}, token.value)
+        msg.value = t('admin.msgExpiredCleaned', { count: res.rejectedCount || 0 })
+        await Promise.all([loadPending(), loadData({ silent: true, force: true })])
+      } catch (err) {
+        errMsg.value = err.message
+      }
+    })
+  } else if (mode === 'deleteBooking' && target) {
+    await runWithLoading(t('admin.loadingDeleteSchedule'), async () => {
+      try {
+        await gasPost('deleteBooking', { bookingId: target.bookingId }, token.value)
+        msg.value = t('admin.msgMovedToTrash')
+        await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+      } catch (err) {
+        errMsg.value = err.message
+      }
+    })
+  } else if (mode === 'deleteClosed' && target) {
+    await runWithLoading(t('admin.loadingDeleteClosed'), async () => {
+      try {
+        await gasPost('manageClosedPeriods', { op: 'delete', closedId: target.closedId }, token.value)
+        msg.value = t('admin.msgDeletedClosed')
+        await Promise.all([loadClosed(), loadData({ silent: true, force: true })])
+      } catch (err) {
+        errMsg.value = err.message
+      }
+    })
   }
 }
 
@@ -812,7 +970,7 @@ function exportStatsCsv() {
 async function loadSettings() {
   clearAlerts()
   tab.value = 'settings'
-  await runWithLoading('載入系統設定中...', async () => {
+  await runWithLoading(t('common.loading'), async () => {
     try {
       await loadData({ silent: true, force: true })
       settingsForm.minLeadWorkdays = Number(publicData.minLeadWorkdays ?? 0)
@@ -825,14 +983,14 @@ async function loadSettings() {
 
 async function saveSystemSettings() {
   clearAlerts()
-  await runWithLoading('儲存系統規則設定中...', async () => {
+  await runWithLoading(t('common.syncing'), async () => {
     try {
       await gasPost('updateSystemSettings', {
         minLeadWorkdays: Number(settingsForm.minLeadWorkdays),
         contactExt: settingsForm.contactExt.trim()
       }, token.value)
       await loadData({ silent: true, force: true })
-      msg.value = '已更新系統規則設定'
+      msg.value = t('admin.msgSettingsSaved')
     } catch (err) {
       errMsg.value = err.message
     }
@@ -843,7 +1001,7 @@ async function syncCalendar() {
   clearAlerts()
   try {
     const res = await gasPost('syncCalendar', {}, token.value)
-    msg.value = `Google Calendar 同步完成，共更新 ${res.synced} 筆。`
+    msg.value = t('admin.msgSyncedCal', { count: res.synced })
   } catch (err) {
     errMsg.value = err.message
   }
@@ -1047,5 +1205,10 @@ async function syncCalendar() {
 .muted {
   color: var(--ink-soft);
   font-size: 13px;
+}
+.admin-bs-modal {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 </style>

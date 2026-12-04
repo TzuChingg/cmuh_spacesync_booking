@@ -16,7 +16,7 @@
         <button class="btn secondary sm" @click="toggleLocale">
           🌐 {{ t('app.langLabel') }}
         </button>
-        <div class="fs-controls" aria-label="字級縮放">
+        <div class="fs-controls" :aria-label="t('app.fontScaleLabel')">
           <button class="btn secondary sm" @click="adjustFont(-0.1)">A-</button>
           <span class="fs-label">{{ Math.round(fontScale * 100) }}%</span>
           <button class="btn secondary sm" @click="adjustFont(0.1)">A+</button>

@@ -9,7 +9,7 @@
   >
     <div class="card shadow-lg text-center p-4 loading-modal-box">
       <div class="spinner-border text-warning mx-auto mb-3" style="width: 2.5rem; height: 2.5rem;" role="status">
-        <span class="visually-hidden">Loading...</span>
+        <span class="visually-hidden">{{ t('common.loadingShort') }}</span>
       </div>
       <div class="fw-bold fs-6">{{ text || t('common.loading') }}</div>
     </div>

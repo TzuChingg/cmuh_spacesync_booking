@@ -63,7 +63,7 @@
             <!-- 統一的日期橫幅列（單日與連續 3 天畫面一致） -->
             <tr class="date-divider-row">
               <td colspan="18" class="date-divider-cell" :class="{ 'is-hol': dInfo.isHoliday || dInfo.isWeekend }">
-                <strong>{{ dInfo.date }}（星期{{ dInfo.wdLabel }}）</strong>
+                <strong>{{ dInfo.date }}{{ t('timeline.weekdayWrap', { wd: dInfo.wdLabel }) }}</strong>
                 <span v-if="dInfo.date === todayStr" class="badge ok" style="margin-left: 8px">{{ t('common.today') }}</span>
                 <span v-if="dInfo.holName" class="badge danger" style="margin-left: 8px">{{ dInfo.holName }}</span>
                 <span v-else-if="dInfo.isWeekend" class="badge warn" style="margin-left: 8px">{{ t('common.holiday') }}</span>
@@ -123,7 +123,7 @@
                 <tr v-for="sub in parseSubRooms(room)" :key="`${dInfo.date}-${room.roomId}-${sub.id}`" class="sub-row">
                   <td class="room-col sticky-col sub-name">
                     ↳ {{ sub.label }}
-                    <span v-if="!sub.open" class="sub-closed">(不開放)</span>
+                    <span v-if="!sub.open" class="sub-closed">{{ t('timeline.notOpen') }}</span>
                   </td>
                   <template v-for="cell in buildRowCells(dInfo.date, room.roomId, sub.id)" :key="cell.key">
                     <td
@@ -135,7 +135,7 @@
                     >
                       <div class="bk-title">
                         {{ cell.booking.title }}
-                        <span v-if="cell.booking.status === 'PENDING'">(審核中)</span>
+                        <span v-if="cell.booking.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
                       </div>
                       <div class="bk-meta">{{ cell.booking.unit }}</div>
                     </td>
@@ -150,7 +150,7 @@
                       @mousedown="sub.open && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, sub.id, cell.hour)"
                       @mouseenter="!isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && onDragEnter(dInfo.date, room.roomId, sub.id, cell.hour)"
                     >
-                      <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">休館</span>
+                      <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">{{ t('timeline.closedMini') }}</span>
                     </td>
                   </template>
                 </tr>
@@ -165,7 +165,7 @@
     <div class="mobile-cards">
       <div v-for="dInfo in visibleDays" :key="'m-' + dInfo.date" class="m-day-group">
         <div class="m-day-banner" :class="{ 'is-hol': dInfo.isHoliday || dInfo.isWeekend }">
-          {{ dInfo.date }}（星期{{ dInfo.wdLabel }}）
+          {{ dInfo.date }}{{ t('timeline.weekdayWrap', { wd: dInfo.wdLabel }) }}
           <span v-if="dInfo.holName">{{ dInfo.holName }}</span>
         </div>
         <div v-for="room in rooms" :key="dInfo.date + '-m-' + room.roomId" class="m-card">
@@ -174,12 +174,14 @@
             <button
               v-if="room.allowOnline"
               class="btn sm"
+              :disabled="isLeadLocked(dInfo.date) || isRoomFullDayClosed(room.roomId, dInfo.date)"
+              :title="isLeadLocked(dInfo.date) ? t('timeline.leadTooltip', { days: minLeadWorkdays }) : (isRoomFullDayClosed(room.roomId, dInfo.date) ? t('timeline.closedDefault') : '')"
               @click="$emit('select-slot', { roomId: room.roomId, date: dInfo.date, startHour: 9, endHour: 11, subRooms: [] })"
             >
-              申請
+              {{ isRoomFullDayClosed(room.roomId, dInfo.date) ? t('timeline.closedMini') : t('timeline.applyBtn') }}
             </button>
           </div>
-          <div v-if="bookingsForRoom(dInfo.date, room.roomId).length === 0" class="m-empty">當日尚無預約</div>
+          <div v-if="bookingsForRoom(dInfo.date, room.roomId).length === 0" class="m-empty">{{ t('timeline.mobileEmpty') }}</div>
           <div
             v-for="bk in bookingsForRoom(dInfo.date, room.roomId)"
             :key="bk.bookingId"
@@ -190,12 +192,12 @@
             <div class="m-time">
               {{ pad2(bk.startHour) }}:00 - {{ pad2(bk.endHour) }}:00
               <span v-if="bk.subRooms && bk.subRooms.length" class="m-sub">
-                ({{ bk.subRooms.map(id => 'OSCE ' + pad2(id)).join(', ') }})
+                ({{ bk.subRooms.map(id => t('detail.subPrefix') + pad2(id)).join(', ') }})
               </span>
             </div>
             <div class="m-title">
               {{ bk.title }}
-              <span v-if="bk.status === 'PENDING'">(審核中)</span>
+              <span v-if="bk.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
             </div>
             <div class="m-meta">{{ bk.unit }} · {{ bk.borrowerName }}</div>
           </div>
@@ -234,7 +236,11 @@ function closedReasonAt(roomId, dateStr, hour) {
     Number(c.startHour) <= hour &&
     Number(c.endHour) > hour
   )
-  return hit ? (hit.reason || '休館維護') : ''
+  return hit ? (hit.reason || t('timeline.closedDefault')) : ''
+}
+
+function isRoomFullDayClosed(roomId, dateStr) {
+  return hours.every((h) => Boolean(closedReasonAt(roomId, dateStr, h)))
 }
 
 function cellDisabledTitle(roomId, dateStr, hour) {
@@ -284,7 +290,9 @@ function addDays(dateStr, days) {
 function buildDayMeta(dateStr) {
   const wd = new Date(dateStr + 'T00:00:00').getDay()
   const hol = holidayLookup.value[dateStr]
-  const count = props.bookings.filter((b) => b.date === dateStr).length
+  const count = props.bookings.filter(
+    (b) => b.date === dateStr && b.status !== 'CANCELLED' && b.status !== 'REJECTED'
+  ).length
   return {
     date: dateStr,
     wdLabel: weekdayNames.value[wd],
@@ -398,6 +406,14 @@ function startDrag(dateStr, roomId, subRoomId, hour) {
 function onDragEnter(dateStr, roomId, subRoomId, hour) {
   if (!dragState.value) return
   if (dragState.value.date !== dateStr || dragState.value.roomId !== roomId || dragState.value.subRoomId !== subRoomId) return
+  if (isLeadLocked(dateStr)) return
+  const minH = Math.min(dragState.value.start, hour)
+  const maxH = Math.max(dragState.value.start, hour)
+  const list = bookingsForRoom(dateStr, roomId, subRoomId)
+  for (let h = minH; h <= maxH; h++) {
+    if (closedReasonAt(roomId, dateStr, h)) return
+    if (list.some((b) => b.startHour <= h && b.endHour > h)) return
+  }
   dragState.value.current = hour
 }
 

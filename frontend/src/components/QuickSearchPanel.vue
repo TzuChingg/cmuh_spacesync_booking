@@ -60,6 +60,7 @@ const { t } = useI18n()
 const props = defineProps({
   rooms: { type: Array, required: true },
   bookings: { type: Array, required: true },
+  closedPeriods: { type: Array, default: () => [] },
   earliestDate: { type: String, default: () => getTodayStr() }
 })
 
@@ -93,6 +94,24 @@ const matchedBookings = computed(() => {
   )
 })
 
+function isClosedAtRange(roomId, dateStr, startHour, endHour) {
+  return (props.closedPeriods || []).some((c) =>
+    (c.roomId === '*' || c.roomId === roomId) &&
+    dateStr >= String(c.startDate).slice(0, 10) &&
+    dateStr <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) < endHour &&
+    Number(c.endHour) > startHour
+  )
+}
+
+function getOpenSubRooms(room) {
+  try {
+    return JSON.parse(room.subRoomsJson || '[]').filter((s) => s.open)
+  } catch {
+    return []
+  }
+}
+
 const availableResults = computed(() => {
   const res = []
   const openRooms = props.rooms.filter((r) => r.allowOnline)
@@ -101,13 +120,28 @@ const availableResults = computed(() => {
     const ds = addDaysLocal(startDate.value, idx)
     if (ds > endDate.value) break
     const freeRooms = openRooms.filter((r) => {
-      const hasConflict = props.bookings.some((b) =>
+      if (isClosedAtRange(r.roomId, ds, rangeHours.value.start, rangeHours.value.end)) {
+        return false
+      }
+      const hits = props.bookings.filter((b) =>
         b.roomId === r.roomId &&
         b.date === ds &&
+        b.status !== 'CANCELLED' &&
+        b.status !== 'REJECTED' &&
         b.startHour < rangeHours.value.end &&
         b.endHour > rangeHours.value.start
       )
-      return !hasConflict
+      if (!r.hasSubRooms) return hits.length === 0
+      const openSubs = getOpenSubRooms(r)
+      if (openSubs.length === 0) return hits.length === 0
+      const occSet = new Set()
+      let hasWholeRoom = false
+      hits.forEach((b) => {
+        if (!b.subRooms || b.subRooms.length === 0) hasWholeRoom = true
+        else b.subRooms.forEach((id) => occSet.add(id))
+      })
+      if (hasWholeRoom) return false
+      return openSubs.some((s) => !occSet.has(s.id))
     })
     res.push({ date: ds, freeRooms })
   }

@@ -166,7 +166,6 @@ function getPublicData_() {
         title: b.title,
         unit: b.unit,
         borrowerName: b.borrowerName,
-        phone: String(b.phone || ''),
         status: b.status,
         keyRequired: toBool_(b.keyRequired),
         isUnused: toBool_(b.isUnused)
@@ -269,6 +268,9 @@ function submitApply_(payload) {
   return { applyId: applyId, keyRequired: keyRequired, status: 'PENDING' };
 }
 
+/**
+ * @deprecated 舊兩階段申請確認流程（目前已改為免信箱確認、送出即為 PENDING）
+ */
 function confirmApply_(payload) {
   const applyId = String(payload.applyId || '').trim();
   const tokenHash = hashText_(String(payload.token || '').trim());
@@ -350,7 +352,6 @@ function findApplies_(payload) {
         title: b.title,
         unit: b.unit,
         borrowerName: b.borrowerName,
-        phone: String(b.phone || ''),
         status: b.status,
         keyRequired: toBool_(b.keyRequired),
         note: b.note,
@@ -402,6 +403,9 @@ function requestCancel_(payload) {
   return { cancelled: true, applyId: row.applyId || row.bookingId, bookingId: row.bookingId };
 }
 
+/**
+ * @deprecated 舊兩階段取消確認流程（目前已改為 requestCancel_ 直接取消已核准預約）
+ */
 function confirmCancel_(payload) {
   const applyId = String(payload.applyId || '').trim();
   const tokenHash = hashText_(String(payload.token || '').trim());
@@ -456,16 +460,16 @@ function logout_(token) {
   return { loggedOut: true };
 }
 
+/**
+ * @deprecated 寄信功能已停用，僅保留端點相容性
+ */
 function sendSetupCode_(payload) {
   const empId = String(payload.empId || '').trim();
   const staff = findStaffByEmpId_(empId);
   if (!staff || !toBool_(staff.isActive)) {
     throw createError_('NOT_FOUND', '查無此有效人員帳號。');
   }
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  CacheService.getScriptCache().put('SETUP_' + empId, code, 900); // 15 分鐘有效
-  sendEmailSafe_(staff.email, '【空間系統】密碼設定驗證碼', '您的驗證碼為：' + code + '（15 分鐘內有效）');
-  return { sent: true };
+  return { sent: false, deprecated: true };
 }
 
 function setPassword_(payload) {
@@ -511,7 +515,6 @@ function approveApply_(payload, session) {
 
   bumpRevAndClearCache_();
   writeAudit_(session.empId, 'APPROVE', row.applyId, { bookingId: row.bookingId }, '');
-  sendEmailSafe_(row.email, '【空間預約核准通知】' + row.applyId, '您申請的「' + row.title + '」（' + formatDateStr_(row.date) + '）已核准。');
   return { applyId: row.applyId, status: 'APPROVED' };
 }
 
@@ -530,7 +533,6 @@ function rejectApply_(payload, session) {
 
   bumpRevAndClearCache_();
   writeAudit_(session.empId, 'REJECT', row.applyId, { reason: reason }, '');
-  sendEmailSafe_(row.email, '【空間預約駁回通知】' + row.applyId, '您申請的「' + row.title + '」未獲核准，原因：' + reason);
   return { applyId: row.applyId, status: 'REJECTED' };
 }
 
@@ -782,6 +784,15 @@ function manageClosedPeriods_(payload, session) {
     writeAudit_(session.empId, 'ADD_CLOSED', closedId, payload, '');
     return { closedId: closedId };
   }
+  if (payload.op === 'delete') {
+    const closedId = String(payload.closedId || '').trim();
+    if (!closedId) throw createError_('VALIDATION_ERROR', '缺少休館編號 closedId。');
+    const deleted = deleteRowByPk_('ClosedPeriods', 'closedId', closedId);
+    if (!deleted) throw createError_('NOT_FOUND', '找不到該休館／維護時段。');
+    bumpRevAndClearCache_();
+    writeAudit_(session.empId, 'DELETE_CLOSED', closedId, payload, '');
+    return { deleted: true, closedId: closedId };
+  }
   throw createError_('INVALID_OP', '不支援的操作類型');
 }
 
@@ -1001,6 +1012,23 @@ function updateRowByPk_(sheetName, pkCol, pkVal, patchObj) {
   return false;
 }
 
+function deleteRowByPk_(sheetName, pkCol, pkVal) {
+  const sheet = getSpreadsheet_().getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() < 2) return false;
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const pkIdx = headers.indexOf(pkCol);
+  if (pkIdx === -1) throw new Error('找不到主鍵欄位：' + pkCol);
+
+  for (let r = 1; r < values.length; r++) {
+    if (String(values[r][pkIdx]) === String(pkVal)) {
+      sheet.deleteRow(r + 1);
+      return true;
+    }
+  }
+  return false;
+}
+
 function getSettingsMap_() {
   const map = {};
   getSheetRows_('Settings').forEach(function (s) { map[s.key] = s.value; });
@@ -1109,10 +1137,6 @@ function findActiveStaffByEmail_(email) {
   return getSheetRows_('Staff').find(function (s) {
     return toBool_(s.isActive) && String(s.email || '').trim().toLowerCase() === target;
   }) || null;
-}
-
-function sendEmailSafe_(to, subject, body) {
-  // 已依需求移除系統寄信功能
 }
 
 function jsonOut_(obj) {

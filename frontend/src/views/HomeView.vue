@@ -84,6 +84,7 @@
       v-if="showQuickSearch"
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
+      :closedPeriods="publicData.closedPeriods"
       :earliestDate="earliestDate"
       @select-slot="openApplyModal"
     />

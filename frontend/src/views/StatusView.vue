@@ -97,6 +97,55 @@
       @close="rebookSlot = null"
       @submitted="onRebookSubmitted"
     />
+
+    <!-- Bootstrap 5 取消預約確認彈窗 -->
+    <div
+      v-if="cancelTarget"
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(0, 0, 0, 0.55); z-index: 1055;"
+      @click.self="!loading && (cancelTarget = null)"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--surface); color: var(--ink); border: 1px solid var(--line);">
+          <div class="modal-header" style="border-color: var(--line)">
+            <h5 class="modal-title fw-bold">{{ t('status.cancelModalTitle') }}</h5>
+            <button type="button" class="btn-close" :aria-label="t('common.close')" :disabled="loading" @click="cancelTarget = null"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-3">{{ t('status.confirmCancel', { title: cancelTarget.title, date: cancelTarget.date }) }}</p>
+            <div class="rounded-3 p-3" style="background: var(--surface-elevated); border: 1px solid var(--line);">
+              <div class="d-flex justify-content-between gap-3 py-1 small">
+                <span class="muted">{{ t('admin.modalCaseId') }}</span>
+                <strong>{{ cancelTarget.applyId || cancelTarget.bookingId }}</strong>
+              </div>
+              <div class="d-flex justify-content-between gap-3 py-1 small">
+                <span class="muted">{{ t('admin.modalEventTitle') }}</span>
+                <strong>{{ cancelTarget.title }}</strong>
+              </div>
+              <div class="d-flex justify-content-between gap-3 py-1 small">
+                <span class="muted">{{ t('admin.modalSpace') }}</span>
+                <strong>{{ cancelTarget.roomId }}</strong>
+              </div>
+              <div class="d-flex justify-content-between gap-3 py-1 small">
+                <span class="muted">{{ t('admin.modalDateTime') }}</span>
+                <strong>{{ cancelTarget.date }} {{ pad2(cancelTarget.startHour) }}:00-{{ pad2(cancelTarget.endHour) }}:00</strong>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-color: var(--line)">
+            <button type="button" class="btn secondary sm" :disabled="loading" @click="cancelTarget = null">
+              {{ t('common.close') }}
+            </button>
+            <button type="button" class="btn danger sm" :disabled="loading" @click="confirmCancelBooking">
+              {{ t('status.cancelBtn') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -165,14 +214,22 @@ async function queryByEmpId() {
     localStorage.setItem(SAVED_EMPID_KEY, target.toUpperCase())
     hasSavedEmpId.value = true
   } catch (err) {
-    errorMsg.value = err.message || '查詢失敗'
+    errorMsg.value = err.message || t('status.queryFailed')
   } finally {
     loading.value = false
   }
 }
 
-async function cancelBooking(bk) {
-  if (!confirm(t('status.confirmCancel', { title: bk.title, date: bk.date }))) return
+const cancelTarget = ref(null)
+
+function cancelBooking(bk) {
+  cancelTarget.value = bk
+}
+
+async function confirmCancelBooking() {
+  const bk = cancelTarget.value
+  if (!bk) return
+  cancelTarget.value = null
   errorMsg.value = ''
   actionMsg.value = ''
   loading.value = true
@@ -186,7 +243,7 @@ async function cancelBooking(bk) {
     await loadData({ silent: true, force: true })
     await queryByEmpId()
   } catch (err) {
-    errorMsg.value = err.message || '取消失敗'
+    errorMsg.value = err.message || t('status.cancelFailed')
   } finally {
     loading.value = false
   }

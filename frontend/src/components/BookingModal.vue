@@ -84,7 +84,7 @@
         </div>
 
         <div v-if="closedConflict" class="err-box">
-          {{ t('booking.closedErr', { reason: closedConflict.reason || '維護暫停開放' }) }}
+          {{ t('booking.closedErr', { reason: closedConflict.reason || t('booking.closedDefault') }) }}
         </div>
 
         <div v-if="hasRoomConflict" class="err-box">
@@ -375,10 +375,10 @@ async function lookupProfile(overwrite = true) {
       if (!form.phone && nextPhone) form.phone = nextPhone
     }
     lookupMsg.value = (nextUnit || nextPhone)
-      ? '已帶入部門／上次單位與分機'
-      : '尚無歷史預約紀錄，請填寫單位與分機'
+      ? t('booking.lookupFound')
+      : t('booking.lookupEmpty')
   } catch (err) {
-    errorMsg.value = err.message || '查無此員工編號／員代'
+    errorMsg.value = err.message || t('booking.lookupNotFound')
   } finally {
     lookingUp.value = false
   }
@@ -399,13 +399,12 @@ function resetForm() {
   form.subRooms = []
   staffInfo.value = null
   lookupMsg.value = ''
-  localStorage.removeItem('ss_apply_profile')
 }
 
 async function submit() {
   errorMsg.value = ''
   if (selectedRoom.value?.hasSubRooms && form.subRooms.length === 0) {
-    errorMsg.value = '請至少選擇一間開放且尚未被借用的子空間。'
+    errorMsg.value = t('booking.subRequiredErr')
     return
   }
   submitting.value = true
@@ -415,7 +414,7 @@ async function submit() {
     resetForm()
     emit('submitted')
   } catch (err) {
-    errorMsg.value = err.message || '送出失敗'
+    errorMsg.value = err.message || t('booking.submitFailed')
   } finally {
     submitting.value = false
   }
