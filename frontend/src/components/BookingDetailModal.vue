@@ -11,36 +11,36 @@
 
       <div class="detail-grid">
         <div class="d-row">
-          <span class="d-label">空間</span>
+          <span class="d-label">{{ t('detail.space') }}</span>
           <span>{{ roomName }}</span>
         </div>
         <div v-if="booking.subRooms && booking.subRooms.length" class="d-row">
-          <span class="d-label">子空間</span>
+          <span class="d-label">{{ t('detail.subRooms') }}</span>
           <span>{{ formatSubRooms(booking.subRooms) }}</span>
         </div>
         <div class="d-row">
-          <span class="d-label">日期時段</span>
+          <span class="d-label">{{ t('detail.dateTime') }}</span>
           <span>{{ booking.date }} ｜ {{ pad2(booking.startHour) }}:00 - {{ pad2(booking.endHour) }}:00</span>
         </div>
         <div class="d-row">
-          <span class="d-label">申請單位</span>
+          <span class="d-label">{{ t('detail.unit') }}</span>
           <span>{{ booking.unit || '—' }}</span>
         </div>
         <div class="d-row">
-          <span class="d-label">借用人</span>
+          <span class="d-label">{{ t('detail.borrower') }}</span>
           <span>{{ booking.borrowerName || '—' }}</span>
         </div>
       </div>
 
       <div v-if="booking.keyRequired" class="key-alert">
-        ⚠ 非上班時段提醒：本場次（假日、07:00 起或 17:00 後結束）需提前借用鑰匙。
+        {{ t('detail.keyAlert') }}
       </div>
       <div v-if="booking.isUnused" class="unused-alert">
-        ℹ 本場次已標記為「實際未使用 (No-show)」。
+        {{ t('detail.unusedAlert') }}
       </div>
 
       <div class="modal-actions">
-        <button class="btn" @click="$emit('close')">關閉</button>
+        <button class="btn" @click="$emit('close')">{{ t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -48,6 +48,9 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from '../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   booking: { type: Object, required: true },
@@ -61,7 +64,12 @@ const roomName = computed(() =>
 )
 
 const statusLabel = computed(() => {
-  const map = { APPROVED: '已核准', PENDING: '審核中', REJECTED: '已駁回', CANCELLED: '已取消' }
+  const map = {
+    APPROVED: t('status.stApproved'),
+    PENDING: t('status.stPending'),
+    REJECTED: t('status.stRejected'),
+    CANCELLED: t('status.stCancelled')
+  }
   return map[props.booking.status] || props.booking.status
 })
 
@@ -76,7 +84,7 @@ function pad2(n) {
 }
 
 function formatSubRooms(ids) {
-  return ids.map((id) => `OSCE ${pad2(id)}`).join('、')
+  return ids.map((id) => `${t('detail.subPrefix')}${pad2(id)}`).join(', ')
 }
 </script>
 

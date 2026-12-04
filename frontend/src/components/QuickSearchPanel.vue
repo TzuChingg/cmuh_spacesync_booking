@@ -1,27 +1,27 @@
 <template>
   <section class="card qs-panel">
     <div class="qs-row">
-      <label class="qs-label">起訖日期</label>
-      <input v-model="startDate" type="date" class="input sm-w" />
+      <label class="qs-label">{{ t('quickSearch.dateRange') }}</label>
+      <input v-model="startDate" type="date" class="input sm-w" :min="earliestDate" />
       <span>～</span>
-      <input v-model="endDate" type="date" class="input sm-w" />
-      <label class="qs-label">時段</label>
+      <input v-model="endDate" type="date" class="input sm-w" :min="startDate || earliestDate" />
+      <label class="qs-label">{{ t('quickSearch.period') }}</label>
       <select v-model="periodPreset" class="select sm-w">
-        <option value="morning">上午 (08:00-12:00)</option>
-        <option value="afternoon">下午 (13:00-17:00)</option>
-        <option value="evening">晚上 (17:00-21:00)</option>
-        <option value="allday">整天 (07:00-24:00)</option>
+        <option value="morning">{{ t('quickSearch.morning') }}</option>
+        <option value="afternoon">{{ t('quickSearch.afternoon') }}</option>
+        <option value="evening">{{ t('quickSearch.evening') }}</option>
+        <option value="allday">{{ t('quickSearch.allday') }}</option>
       </select>
     </div>
 
     <div class="qs-row">
-      <label class="qs-label">找活動</label>
-      <input v-model="keyword" type="text" class="input kw-input" placeholder="輸入活動名稱或單位關鍵字即時搜尋..." />
+      <label class="qs-label">{{ t('quickSearch.findEvent') }}</label>
+      <input v-model="keyword" type="text" class="input kw-input" :placeholder="t('quickSearch.keywordPlaceholder')" />
     </div>
 
     <div v-if="keyword.trim()" class="qs-results">
-      <div class="res-head">活動搜尋結果（{{ matchedBookings.length }} 筆）</div>
-      <div v-if="matchedBookings.length === 0" class="empty-msg">查無符合「{{ keyword }}」的活動</div>
+      <div class="res-head">{{ t('quickSearch.searchResults', { count: matchedBookings.length }) }}</div>
+      <div v-if="matchedBookings.length === 0" class="empty-msg">{{ t('quickSearch.emptyEvent', { keyword }) }}</div>
       <div v-for="bk in matchedBookings" :key="bk.bookingId" class="hit-item">
         <span>{{ bk.date }}</span>
         <span>{{ pad2(bk.startHour) }}:00-{{ pad2(bk.endHour) }}:00</span>
@@ -31,7 +31,7 @@
     </div>
 
     <div v-else class="qs-results">
-      <div class="res-head">空檔查詢結果（{{ startDate }} ～ {{ endDate }}）</div>
+      <div class="res-head">{{ t('quickSearch.freeResults', { start: startDate, end: endDate }) }}</div>
       <div v-for="day in availableResults" :key="day.date" class="day-row">
         <div class="day-col">{{ day.date.slice(5) }}</div>
         <div class="rooms-col">
@@ -41,9 +41,9 @@
             class="btn sm"
             @click="$emit('select-slot', { roomId: item.roomId, date: day.date, startHour: rangeHours.start, endHour: rangeHours.end, subRooms: [] })"
           >
-            {{ item.name }}（可申請）
+            {{ t('quickSearch.canApply', { name: item.name }) }}
           </button>
-          <span v-if="day.freeRooms.length === 0" class="muted">無完全空檔</span>
+          <span v-if="day.freeRooms.length === 0" class="muted">{{ t('quickSearch.noFullSlot') }}</span>
         </div>
       </div>
     </div>
@@ -51,19 +51,27 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useI18n } from '../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   rooms: { type: Array, required: true },
-  bookings: { type: Array, required: true }
+  bookings: { type: Array, required: true },
+  earliestDate: { type: String, default: () => getTodayStr() }
 })
 
 defineEmits(['select-slot'])
 
-const todayStr = getTodayStr()
-const startDate = ref(addDaysLocal(todayStr, 3))
-const endDate = ref(addDaysLocal(todayStr, 7))
+const startDate = ref(props.earliestDate)
+const endDate = ref(addDaysLocal(props.earliestDate, 4))
+
+watch(() => props.earliestDate, (minDate) => {
+  if (startDate.value < minDate) startDate.value = minDate
+  if (endDate.value < startDate.value) endDate.value = addDaysLocal(startDate.value, 4)
+})
 const periodPreset = ref('morning')
 const keyword = ref('')
 

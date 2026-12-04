@@ -37,11 +37,41 @@
     <!-- 模式一：智慧條件配對（類 Google Calendar / Airbnb） -->
     <section v-if="activeMode === 'wizard'" class="mode-section">
       <div class="card filter-card">
-        <div class="filter-grid">
-          <div class="fld">
-            <label>{{ t('modes.date') }}</label>
-            <input v-model="wizard.date" type="date" class="input" />
-          </div>
+        <div class="date-nav">
+          <button class="btn secondary sm" :disabled="stripStartDate <= earliestDate" @click="shiftStrip(-7)">{{ t('common.prev7') }}</button>
+          <input
+            type="date"
+            class="input date-input"
+            :min="earliestDate"
+            :value="wizard.date"
+            @input="onDatePick('wizard', $event.target.value)"
+          />
+          <button class="btn secondary sm" @click="goEarliest('wizard')">{{ earliestDate === todayStr ? t('common.today') : t('modes.earliestBtn', { date: earliestDate.slice(5) }) }}</button>
+          <button class="btn secondary sm" @click="shiftStrip(7)">{{ t('common.next7') }}</button>
+        </div>
+
+        <div class="week-strip">
+          <button
+            v-for="day in weekStripDays"
+            :key="day.date"
+            type="button"
+            class="strip-day"
+            :class="{ active: day.date === wizard.date, 'is-hol': day.isHoliday || day.isWeekend }"
+            @click="wizard.date = day.date"
+          >
+            <div class="sd-top">
+              <span class="sd-date">{{ day.date.slice(5) }}</span>
+              <span class="sd-wd">({{ day.wdLabel }})</span>
+            </div>
+            <div class="sd-sub">
+              <span v-if="day.holName" class="sd-hol">{{ day.holName }}</span>
+              <span v-if="day.holName && day.count > 0"> · </span>
+              <span v-if="!day.holName || day.count > 0">{{ t('common.slotsCount', { count: day.count }) }}</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="filter-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
           <div class="fld">
             <label>{{ t('modes.minCapacity') }}</label>
             <select v-model.number="wizard.minCapacity" class="select">
@@ -145,10 +175,10 @@
               selected: cell.dateStr === calendly.date,
               today: cell.dateStr === todayStr,
               holiday: cell.dateStr && isHoliday(cell.dateStr),
-              past: cell.dateStr && cell.dateStr < todayStr
+              past: cell.dateStr && cell.dateStr < earliestDate
             }"
-            :disabled="!cell.dateStr"
-            @click="cell.dateStr && (calendly.date = cell.dateStr)"
+            :disabled="!cell.dateStr || cell.dateStr < earliestDate"
+            @click="cell.dateStr && cell.dateStr >= earliestDate && (calendly.date = cell.dateStr)"
           >
             <template v-if="cell.dateStr">
               <span class="cal-num">{{ cell.day }}</span>
@@ -206,21 +236,54 @@
 
     <!-- 模式三：互動式框選時間條（類 KTV / 共享辦公室） -->
     <section v-else class="mode-section">
-      <div class="card filter-card bar-toolbar">
-        <div class="toolbar-left">
-          <label class="inline-lbl">{{ t('modes.date') }}</label>
-          <input v-model="strip.date" type="date" class="input date-w" />
-          <button class="btn secondary sm" @click="strip.date = addDaysLocal(todayStr, 3)">+3d</button>
-          <button class="btn secondary sm" @click="strip.date = addDaysLocal(todayStr, 7)">+7d</button>
-          <label class="inline-lbl" style="margin-left: 8px">{{ t('modes.minCapacity') }}</label>
-          <select v-model.number="strip.minCapacity" class="select cap-w">
-            <option :value="0">{{ t('modes.anyCapacity') }}</option>
-            <option :value="20">20+</option>
-            <option :value="30">30+</option>
-            <option :value="50">50+</option>
-          </select>
+      <div class="card filter-card">
+        <div class="toolbar-row">
+          <div class="date-nav">
+            <button class="btn secondary sm" :disabled="stripStartDate <= earliestDate" @click="shiftStrip(-7)">{{ t('common.prev7') }}</button>
+            <input
+              type="date"
+              class="input date-input"
+              :min="earliestDate"
+              :value="strip.date"
+              @input="onDatePick('strip', $event.target.value)"
+            />
+            <button class="btn secondary sm" @click="goEarliest('strip')">{{ earliestDate === todayStr ? t('common.today') : t('modes.earliestBtn', { date: earliestDate.slice(5) }) }}</button>
+            <button class="btn secondary sm" @click="shiftStrip(7)">{{ t('common.next7') }}</button>
+          </div>
+
+          <div class="toolbar-left">
+            <label class="inline-lbl">{{ t('modes.minCapacity') }}</label>
+            <select v-model.number="strip.minCapacity" class="select cap-w">
+              <option :value="0">{{ t('modes.anyCapacity') }}</option>
+              <option :value="20">20+</option>
+              <option :value="30">30+</option>
+              <option :value="50">50+</option>
+            </select>
+          </div>
         </div>
-        <div class="toolbar-right muted-sm">
+
+        <div class="week-strip">
+          <button
+            v-for="day in weekStripDays"
+            :key="day.date"
+            type="button"
+            class="strip-day"
+            :class="{ active: day.date === strip.date, 'is-hol': day.isHoliday || day.isWeekend }"
+            @click="strip.date = day.date"
+          >
+            <div class="sd-top">
+              <span class="sd-date">{{ day.date.slice(5) }}</span>
+              <span class="sd-wd">({{ day.wdLabel }})</span>
+            </div>
+            <div class="sd-sub">
+              <span v-if="day.holName" class="sd-hol">{{ day.holName }}</span>
+              <span v-if="day.holName && day.count > 0"> · </span>
+              <span v-if="!day.holName || day.count > 0">{{ t('common.slotsCount', { count: day.count }) }}</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="muted-sm">
           {{ t('modes.stripHint') }}
         </div>
       </div>
@@ -274,10 +337,12 @@
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
       :holidays="publicData.holidays"
+      :closedPeriods="publicData.closedPeriods"
       :minLeadWorkdays="publicData.minLeadWorkdays"
+      :contactExt="publicData.contactExt"
       :initialSlot="modalSlot"
       @close="modalSlot = null"
-      @submitted="loadData({ force: true })"
+      @submitted="loadData({ silent: true, force: true })"
     />
 
     <BookingDetailModal
@@ -290,7 +355,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { addDaysLocal, formatLocalDate, getTodayStr } from '../utils/date'
 import BookingModal from '../components/BookingModal.vue'
 import BookingDetailModal from '../components/BookingDetailModal.vue'
@@ -302,7 +367,7 @@ const { t } = useI18n()
 const { publicData, loading, loadData } = usePublicData()
 
 const HOURS = Array.from({ length: 17 }, (_, i) => i + 7) // 07:00 - 23:00 (結束至 24:00)
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
+const WEEKDAYS = computed(() => t('common.weekdays'))
 
 const MODE_TABS = [
   {
@@ -359,12 +424,84 @@ const stripSelection = reactive({
   endHour: null
 })
 
+const holMap = computed(() => {
+  const m = {}
+  ;(publicData.holidays || []).forEach((h) => {
+    m[String(h.date).slice(0, 10)] = h.isHoliday === true || String(h.isHoliday).toUpperCase() === 'TRUE'
+  })
+  return m
+})
+
+const earliestDate = computed(() => {
+  const need = Number(publicData.minLeadWorkdays ?? 0)
+  return need <= 0 ? todayStr : addDaysLocal(todayStr, need)
+})
+
+const stripStartDate = ref(addDaysLocal(todayStr, 3))
+
+watch(earliestDate, (minDate) => {
+  if (wizard.date < minDate) wizard.date = minDate
+  if (calendly.date < minDate) calendly.date = minDate
+  if (strip.date < minDate) strip.date = minDate
+  if (stripStartDate.value < minDate) stripStartDate.value = minDate
+}, { immediate: true })
+
+const weekStripDays = computed(() =>
+  Array.from({ length: 7 }, (_, i) => {
+    const dateStr = addDaysLocal(stripStartDate.value, i)
+    const wd = new Date(dateStr + 'T00:00:00').getDay()
+    const holObj = (publicData.holidays || []).find((h) => String(h.date).slice(0, 10) === dateStr)
+    const isHol = holObj ? (holObj.isHoliday === true || String(holObj.isHoliday).toUpperCase() === 'TRUE') : false
+    const count = publicData.bookings.filter((b) => b.date === dateStr && b.status !== 'CANCELLED' && b.status !== 'REJECTED').length
+    return {
+      date: dateStr,
+      wdLabel: WEEKDAYS.value[wd],
+      isWeekend: wd === 0 || wd === 6,
+      isHoliday: isHol,
+      holName: isHol ? (holObj?.name || '') : '',
+      count
+    }
+  })
+)
+
+function shiftStrip(days) {
+  const next = addDaysLocal(stripStartDate.value, days)
+  stripStartDate.value = next < earliestDate.value ? earliestDate.value : next
+}
+
+function goEarliest(target) {
+  stripStartDate.value = earliestDate.value
+  if (target === 'wizard') wizard.date = earliestDate.value
+  else strip.date = earliestDate.value
+}
+
+function onDatePick(target, val) {
+  if (!val) return
+  const clamped = val < earliestDate.value ? earliestDate.value : val
+  if (target === 'wizard') wizard.date = clamped
+  else strip.date = clamped
+  const endOfStrip = addDaysLocal(stripStartDate.value, 6)
+  if (clamped < stripStartDate.value || clamped > endOfStrip) {
+    stripStartDate.value = clamped
+  }
+}
+
 function pad2(n) {
   return String(n).padStart(2, '0')
 }
 
 function isHoliday(dateStr) {
-  return (publicData.holidays || []).includes(dateStr)
+  return Boolean(holMap.value[dateStr])
+}
+
+function isClosedAt(roomId, dateStr, startHour, endHour) {
+  return (publicData.closedPeriods || []).some((c) =>
+    (c.roomId === '*' || c.roomId === roomId) &&
+    dateStr >= String(c.startDate).slice(0, 10) &&
+    dateStr <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) < endHour &&
+    Number(c.endHour) > startHour
+  )
 }
 
 function getBookingAt(roomId, dateStr, hour) {
@@ -380,6 +517,7 @@ function getBookingAt(roomId, dateStr, hour) {
 }
 
 function hasConflict(roomId, dateStr, startHour, endHour) {
+  if (isClosedAt(roomId, dateStr, startHour, endHour)) return true
   return publicData.bookings.some(
     (b) =>
       b.roomId === roomId &&
@@ -905,6 +1043,64 @@ onMounted(() => {
 .blk-tag {
   font-size: 11px;
   color: var(--accent);
+}
+
+/* 共用 7 日快捷條（與空間看板一致） */
+.toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.date-input {
+  width: auto;
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(84px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+}
+.strip-day {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 6px;
+  text-align: center;
+  cursor: pointer;
+}
+.strip-day.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+.strip-day.is-hol:not(.active) .sd-top {
+  color: var(--danger);
+}
+.sd-top {
+  font-size: 13px;
+  font-weight: 700;
+}
+.sd-sub {
+  font-size: 11.5px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+.sd-hol {
+  color: var(--danger);
+  font-weight: 700;
+}
+.strip-day.active .sd-hol {
+  color: var(--accent-ink);
 }
 
 /* 方式三：時間條框選 */

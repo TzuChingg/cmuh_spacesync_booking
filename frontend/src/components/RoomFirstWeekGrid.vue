@@ -13,8 +13,8 @@
     </div>
 
     <div v-if="activeRoom?.hasSubRooms" class="sub-filter">
-      <span class="sub-flab">子空間篩選：</span>
-      <button class="chip sm-chip" :class="{ active: activeSubRoomId === null }" @click="activeSubRoomId = null">全部</button>
+      <span class="sub-flab">{{ t('week.allSub') }}：</span>
+      <button class="chip sm-chip" :class="{ active: activeSubRoomId === null }" @click="activeSubRoomId = null">{{ t('week.allSub') }}</button>
       <button
         v-for="sub in parsedSubRooms"
         :key="sub.id"
@@ -27,17 +27,17 @@
     </div>
 
     <div class="week-nav">
-      <button class="btn secondary sm" :disabled="anchorDate <= todayStr" @click="shiftWeek(-7)">◀ 前 7 天</button>
+      <button class="btn secondary sm" :disabled="anchorDate <= todayStr" @click="shiftWeek(-7)">{{ t('common.prev7') }}</button>
       <span class="week-label">{{ weekDays[0].date }} ～ {{ weekDays[6].date }}</span>
-      <button class="btn secondary sm" @click="resetToThisWeek">今天起 7 天</button>
-      <button class="btn secondary sm" @click="shiftWeek(7)">後 7 天 ▶</button>
+      <button class="btn secondary sm" @click="resetToThisWeek">{{ t('common.thisWeek') }}</button>
+      <button class="btn secondary sm" @click="shiftWeek(7)">{{ t('common.next7') }}</button>
     </div>
 
     <div class="week-wrap">
       <table class="week-table">
         <thead>
           <tr>
-            <th class="hour-hd">時段</th>
+            <th class="hour-hd">{{ t('week.timeCol') }}</th>
             <th v-for="day in weekDays" :key="day.date" :class="{ weekend: day.isWeekend }">
               {{ day.date.slice(5) }} ({{ day.weekdayLabel }})
             </th>
@@ -55,7 +55,10 @@
                   :class="cellInfo(day.date, h).booking.status === 'PENDING' ? 'pending-stripe' : 'bk-approved'"
                   @click="$emit('view-booking', cellInfo(day.date, h).booking)"
                 >
-                  <div class="wk-title">{{ cellInfo(day.date, h).booking.title }}</div>
+                  <div class="wk-title">
+                    {{ cellInfo(day.date, h).booking.title }}
+                    <span v-if="cellInfo(day.date, h).booking.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
+                  </div>
                   <div class="wk-meta">
                     {{ pad2(cellInfo(day.date, h).booking.startHour) }}:00-{{ pad2(cellInfo(day.date, h).booking.endHour) }}:00
                   </div>
@@ -63,9 +66,12 @@
                 <td
                   v-else
                   class="week-cell"
-                  :class="activeRoom?.allowOnline ? 'slot-open' : 'slot-closed'"
+                  :class="(activeRoom?.allowOnline && day.date >= earliestDate && !closedReasonAt(activeRoomId, day.date, h)) ? 'slot-open' : 'slot-closed'"
+                  :title="closedReasonAt(activeRoomId, day.date, h) ? t('week.closedTooltip', { reason: closedReasonAt(activeRoomId, day.date, h) }) : (day.date < earliestDate ? t('week.leadTooltip', { days: minLeadWorkdays }) : '')"
                   @click="handleEmptyClick(day.date, h)"
-                />
+                >
+                  <span v-if="closedReasonAt(activeRoomId, day.date, h)" class="closed-mini">{{ t('week.closedMini') }}</span>
+                </td>
               </template>
             </template>
           </tr>
@@ -78,11 +84,17 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useI18n } from '../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   rooms: { type: Array, required: true },
   bookings: { type: Array, required: true },
-  selectedDate: { type: String, required: true }
+  closedPeriods: { type: Array, default: () => [] },
+  selectedDate: { type: String, required: true },
+  earliestDate: { type: String, default: () => getTodayStr() },
+  minLeadWorkdays: { type: Number, default: 0 }
 })
 
 const emit = defineEmits(['select-slot', 'view-booking'])
@@ -102,7 +114,7 @@ const parsedSubRooms = computed(() => {
   try { return JSON.parse(activeRoom.value?.subRoomsJson || '[]') } catch { return [] }
 })
 
-const weekdayNames = ['日', '一', '二', '三', '四', '五', '六']
+const weekdayNames = computed(() => t('common.weekdays'))
 
 const weekDays = computed(() => {
   const base = anchorDate.value >= todayStr ? anchorDate.value : todayStr
@@ -111,7 +123,7 @@ const weekDays = computed(() => {
     const wd = new Date(ds + 'T00:00:00').getDay()
     return {
       date: ds,
-      weekdayLabel: weekdayNames[wd],
+      weekdayLabel: weekdayNames.value[wd],
       isWeekend: wd === 0 || wd === 6
     }
   })
@@ -155,8 +167,19 @@ function cellInfo(dateStr, hour) {
   return { render: false, booking: null, rowspan: 1 }
 }
 
+function closedReasonAt(roomId, dateStr, hour) {
+  const hit = (props.closedPeriods || []).find((c) =>
+    (c.roomId === '*' || c.roomId === roomId) &&
+    dateStr >= String(c.startDate).slice(0, 10) &&
+    dateStr <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) <= hour &&
+    Number(c.endHour) > hour
+  )
+  return hit ? (hit.reason || '休館維護') : ''
+}
+
 function handleEmptyClick(dateStr, hour) {
-  if (!activeRoom.value?.allowOnline) return
+  if (!activeRoom.value?.allowOnline || dateStr < props.earliestDate || closedReasonAt(activeRoomId.value, dateStr, hour)) return
   emit('select-slot', {
     roomId: activeRoomId.value,
     date: dateStr,
@@ -260,5 +283,10 @@ thead th.weekend {
 .wk-meta {
   font-size: 11px;
   opacity: 0.85;
+}
+.closed-mini {
+  font-size: 10px;
+  color: var(--danger);
+  font-weight: 700;
 }
 </style>

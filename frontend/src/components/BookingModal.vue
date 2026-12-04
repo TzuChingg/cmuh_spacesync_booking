@@ -1,57 +1,57 @@
 <template>
   <div class="modal-backdrop" @click.self="onBackdropClick">
-    <LoadingSpinner v-if="submitting" modal text="正在送出預約申請，請稍候..." />
+    <LoadingSpinner v-if="submitting" modal :text="t('booking.submittingModal')" />
     <div class="modal-panel">
       <div class="modal-head">
-        <h2>線上空間借用申請</h2>
+        <h2>{{ t('booking.modalTitle') }}</h2>
         <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
       </div>
 
       <div v-if="doneResult" class="done-box">
-        <div class="badge ok">✅ 預約申請已成功送出（待審核）</div>
+        <div class="badge ok">{{ t('booking.doneBadge') }}</div>
         <div class="apply-id">{{ doneResult.applyId }}</div>
-        <p>申請單已送出並進入審核，表單資料已自動清除。您可至「進度查詢」輸入員代查看所有預借教室狀態。</p>
+        <p>{{ t('booking.doneDesc') }}</p>
         <div v-if="doneResult.keyRequired" class="key-alert">
-          ⚠ 非上班時段提醒：本時段需提前向承辦單位領取鑰匙。
+          {{ t('booking.keyAlertDone') }}
         </div>
-        <button class="btn" style="margin-top: 14px" @click="$emit('close')">我已記下編號，完成關閉</button>
+        <button class="btn" style="margin-top: 14px" @click="$emit('close')">{{ t('booking.doneClose') }}</button>
       </div>
 
       <form v-else @submit.prevent="submit">
         <div class="form-grid">
           <div class="fld">
-            <label>空間 *</label>
+            <label>{{ t('booking.space') }}</label>
             <select v-model="form.roomId" class="select" required>
               <option v-for="r in onlineRooms" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
             </select>
           </div>
           <div class="fld">
-            <label>借用日期 * <span class="lead-hint">(最早可申請 {{ earliestDate }})</span></label>
+            <label>{{ t('booking.date') }} <span class="lead-hint">{{ t('booking.earliestHint', { date: earliestDate }) }}</span></label>
             <input v-model="form.date" type="date" class="input" :min="earliestDate" required />
           </div>
         </div>
 
         <div v-if="isTooSoon" class="err-box">
-          線上申請須於借用日前至少 {{ minLeadWorkdays }} 個上班日提出（最早可申請日為 {{ earliestDate }}）。
+          {{ t('booking.tooSoonErr', { days: minLeadWorkdays, date: earliestDate, ext: contactExt ? '（' + contactExt + '）' : '' }) }}
         </div>
 
         <!-- 快捷時段預設 -->
         <div class="preset-row">
-          <span class="preset-lab">快捷時段：</span>
-          <button type="button" class="btn secondary sm" @click="applyPreset(8, 12)">上午 08-12</button>
-          <button type="button" class="btn secondary sm" @click="applyPreset(13, 17)">下午 13-17</button>
-          <button type="button" class="btn secondary sm" @click="applyPreset(17, 21)">晚上 17-21</button>
+          <span class="preset-lab">{{ t('booking.presets') }}</span>
+          <button type="button" class="btn secondary sm" @click="applyPreset(8, 12)">{{ t('booking.presetMorning') }}</button>
+          <button type="button" class="btn secondary sm" @click="applyPreset(13, 17)">{{ t('booking.presetAfternoon') }}</button>
+          <button type="button" class="btn secondary sm" @click="applyPreset(17, 21)">{{ t('booking.presetEvening') }}</button>
         </div>
 
         <div class="form-grid">
           <div class="fld">
-            <label>開始時間 *</label>
+            <label>{{ t('booking.startTime') }}</label>
             <select v-model.number="form.startHour" class="select">
               <option v-for="h in startHours" :key="h" :value="h">{{ pad2(h) }}:00</option>
             </select>
           </div>
           <div class="fld">
-            <label>結束時間 *</label>
+            <label>{{ t('booking.endTime') }}</label>
             <select v-model.number="form.endHour" class="select">
               <option v-for="h in endHours" :key="h" :value="h">{{ pad2(h) }}:00</option>
             </select>
@@ -61,82 +61,105 @@
         <!-- OSCE 子空間多選 + 衝突即時標示 -->
         <div v-if="selectedRoom?.hasSubRooms" class="subroom-box">
           <div class="sub-head">
-            <span class="sub-label">選擇子空間（可複選）：</span>
+            <span class="sub-label">{{ t('booking.subLabel') }}</span>
             <div class="sub-actions">
-              <button type="button" class="btn secondary sm" @click="selectAllAvailableSubs">全選可用</button>
-              <button type="button" class="btn secondary sm" @click="form.subRooms = []">清空</button>
+              <button type="button" class="btn secondary sm" @click="selectAllAvailableSubs">{{ t('booking.selectAllSub') }}</button>
+              <button type="button" class="btn secondary sm" @click="form.subRooms = []">{{ t('common.clear') }}</button>
             </div>
           </div>
           <div class="sub-grid">
             <button
-              v-for="sub in parsedSubRooms"
+              v-for="sub in parsedSubRooms.filter((s) => s.open)"
               :key="sub.id"
               type="button"
               class="chip"
               :class="{ active: form.subRooms.includes(sub.id) }"
-              :disabled="!sub.open || isSubOccupied(sub.id)"
+              :disabled="isSubOccupied(sub.id)"
               @click="toggleSub(sub.id)"
             >
-              {{ sub.label || ('OSCE ' + pad2(sub.id)) }}
-              <template v-if="!sub.open"> (關)</template>
-              <template v-else-if="isSubOccupied(sub.id)"> (已借)</template>
+              {{ sub.label || (t('detail.subPrefix') + pad2(sub.id)) }}
+              <template v-if="isSubOccupied(sub.id)">{{ t('booking.occupiedTag') }}</template>
             </button>
           </div>
         </div>
 
+        <div v-if="closedConflict" class="err-box">
+          {{ t('booking.closedErr', { reason: closedConflict.reason || '維護暫停開放' }) }}
+        </div>
+
         <div v-if="hasRoomConflict" class="err-box">
-          此時段與既有預約衝突，請調整時間或空間。
+          {{ t('booking.conflictErr') }}
         </div>
 
         <div v-if="showKeyAlert" class="key-alert">
-          ⚠ 非上班時段鑰匙提醒：您選擇的日期或時段（假日、07:00 起或 17:00 後結束）需提前申請領取鑰匙。
+          <div>{{ t('booking.keyAlertForm') }}</div>
+          <label class="key-confirm-lbl">
+            <input v-model="keyConfirmed" type="checkbox" />
+            <span>{{ t('booking.keyConfirm') }}</span>
+          </label>
         </div>
 
         <div class="fld" style="margin-bottom: 10px">
-          <label>員工編號 / 員代 * <span class="lead-hint">(姓名將依員代自動由系統帶入)</span></label>
+          <label>{{ t('booking.empIdLabel') }} <span class="lead-hint">{{ t('booking.empIdHint') }}</span></label>
           <div class="email-lookup-row">
-            <input v-model="form.empId" type="text" class="input" required placeholder="例：E1001" />
+            <input
+              v-model="form.empId"
+              type="text"
+              class="input"
+              required
+              :placeholder="t('booking.empIdPlaceholder')"
+              @blur="onEmpIdBlur"
+            />
             <button
               type="button"
               class="btn secondary sm"
               :disabled="lookingUp || !form.empId.trim()"
-              @click="lookupProfile"
+              @click="lookupProfile(true)"
             >
-              {{ lookingUp ? '查詢中...' : '帶入上次單位與分機' }}
+              {{ lookingUp ? t('booking.lookingUp') : t('booking.lookupBtn') }}
+            </button>
+            <button
+              v-if="hasSavedEmpId || form.empId"
+              type="button"
+              class="btn secondary sm"
+              :disabled="lookingUp"
+              @click="clearSavedEmpId"
+            >
+              {{ t('common.clearSaved') }}
             </button>
           </div>
           <div v-if="staffInfo" class="staff-verified">
-            ✓ 內部人員：<strong>{{ staffInfo.name }}</strong>（{{ staffInfo.empId }}）
+            {{ t('booking.verifiedPrefix') }}<strong>{{ staffInfo.name }}</strong>（{{ staffInfo.empId }}<template v-if="staffInfo.unit"> · {{ staffInfo.unit }}</template>）
             <span v-if="lookupMsg">· {{ lookupMsg }}</span>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="fld">
-            <label>活動名稱 *</label>
-            <input v-model="form.title" type="text" class="input" required placeholder="例：臨床技能教學會議" />
+            <label>{{ t('booking.titleLabel') }}</label>
+            <input v-model="form.title" type="text" class="input" required :placeholder="t('booking.titlePlaceholder')" />
           </div>
           <div class="fld">
-            <label>申請單位 *</label>
-            <input v-model="form.unit" type="text" class="input" required placeholder="例：某教學單位" />
+            <label>{{ t('booking.unitLabel') }}</label>
+            <input v-model="form.unit" type="text" class="input" required :placeholder="t('booking.unitPlaceholder')" />
           </div>
           <div class="fld">
-            <label>聯絡電話 / 分機 *</label>
-            <input v-model="form.phone" type="text" class="input" required placeholder="例：2101 或 0912-345678" />
+            <label>{{ t('booking.phoneLabel') }}</label>
+            <input v-model="form.phone" type="text" class="input" required :placeholder="t('booking.phonePlaceholder')" />
           </div>
         </div>
 
         <div class="fld">
-          <label>備註</label>
+          <label>{{ t('booking.noteLabel') }}</label>
           <textarea v-model="form.note" class="textarea" rows="2"></textarea>
         </div>
 
         <div v-if="errorMsg" class="err-box">{{ errorMsg }}</div>
 
         <div class="modal-actions">
-          <button type="button" class="btn secondary" :disabled="submitting" @click="$emit('close')">取消</button>
-          <button type="submit" class="btn" :disabled="submitting || isTooSoon || hasRoomConflict">
-            {{ submitting ? '送出中...' : '送出申請' }}
+          <button type="button" class="btn secondary" :disabled="submitting" @click="$emit('close')">{{ t('common.cancel') }}</button>
+          <button type="submit" class="btn" :disabled="submitting || isTooSoon || Boolean(closedConflict) || hasRoomConflict || (showKeyAlert && !keyConfirmed)">
+            {{ submitting ? t('booking.submitting') : t('booking.submit') }}
           </button>
         </div>
       </form>
@@ -145,16 +168,21 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { gasPost } from '../services/api'
 import { addDaysLocal, getTodayStr } from '../utils/date'
 import LoadingSpinner from './LoadingSpinner.vue'
+import { useI18n } from '../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   rooms: { type: Array, required: true },
   bookings: { type: Array, default: () => [] },
   holidays: { type: Array, default: () => [] },
-  minLeadWorkdays: { type: Number, default: 3 },
+  closedPeriods: { type: Array, default: () => [] },
+  minLeadWorkdays: { type: Number, default: 0 },
+  contactExt: { type: String, default: '' },
   initialSlot: { type: Object, default: () => ({}) }
 })
 
@@ -171,16 +199,12 @@ const holMap = computed(() => {
 })
 
 const earliestDate = computed(() => {
-  let cursor = getTodayStr()
-  let workdays = 0
-  while (workdays < props.minLeadWorkdays) {
-    cursor = addDaysLocal(cursor, 1)
-    const day = new Date(cursor + 'T00:00:00').getDay()
-    const isHol = Object.prototype.hasOwnProperty.call(holMap.value, cursor) ? holMap.value[cursor] : (day === 0 || day === 6)
-    if (!isHol) workdays++
-  }
-  return addDaysLocal(cursor, 1)
+  const todayStr = getTodayStr()
+  return props.minLeadWorkdays <= 0 ? todayStr : addDaysLocal(todayStr, props.minLeadWorkdays)
 })
+
+const SAVED_EMPID_KEY = 'ss_saved_empId'
+const hasSavedEmpId = ref(Boolean(localStorage.getItem(SAVED_EMPID_KEY)))
 
 const form = reactive({
   roomId: props.initialSlot.roomId || onlineRooms.value[0]?.roomId || '',
@@ -188,19 +212,31 @@ const form = reactive({
   startHour: props.initialSlot.startHour || 9,
   endHour: props.initialSlot.endHour || 11,
   subRooms: [...(props.initialSlot.subRooms || [])],
-  title: '',
-  unit: '',
-  empId: '',
-  phone: '',
+  title: props.initialSlot.title || '',
+  unit: props.initialSlot.unit || '',
+  empId: props.initialSlot.empId || localStorage.getItem(SAVED_EMPID_KEY) || '',
+  phone: props.initialSlot.phone || '',
   note: ''
 })
 
 const lookingUp = ref(false)
 const staffInfo = ref(null)
 const lookupMsg = ref('')
+const keyConfirmed = ref(false)
 
 watch(() => form.startHour, (sh) => {
   if (form.endHour <= sh) form.endHour = Math.min(24, sh + 1)
+})
+
+watch(() => form.roomId, () => {
+  form.subRooms = []
+})
+
+watch(() => form.empId, (val) => {
+  if (staffInfo.value && staffInfo.value.empId && val.trim().toUpperCase() !== String(staffInfo.value.empId).toUpperCase()) {
+    staffInfo.value = null
+    lookupMsg.value = ''
+  }
 })
 
 const submitting = ref(false)
@@ -224,11 +260,29 @@ const occupiedSubIds = computed(() => {
   if (!selectedRoom.value?.hasSubRooms) return new Set()
   const ids = new Set()
   props.bookings.forEach((b) => {
-    if (b.roomId === form.roomId && b.date === form.date && b.startHour < form.endHour && b.endHour > form.startHour) {
-      (b.subRooms || []).forEach((id) => ids.add(id))
+    if (
+      b.roomId === form.roomId &&
+      b.date === form.date &&
+      b.status !== 'CANCELLED' &&
+      b.status !== 'REJECTED' &&
+      b.startHour < form.endHour &&
+      b.endHour > form.startHour
+    ) {
+      ;(b.subRooms || []).forEach((id) => ids.add(id))
     }
   })
   return ids
+})
+
+const closedConflict = computed(() => {
+  if (!form.roomId || !form.date) return null
+  return (props.closedPeriods || []).find((c) =>
+    (c.roomId === '*' || c.roomId === form.roomId) &&
+    form.date >= String(c.startDate).slice(0, 10) &&
+    form.date <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) < form.endHour &&
+    Number(c.endHour) > form.startHour
+  ) || null
 })
 
 const hasRoomConflict = computed(() => {
@@ -236,10 +290,22 @@ const hasRoomConflict = computed(() => {
   return props.bookings.some((b) =>
     b.roomId === form.roomId &&
     b.date === form.date &&
+    b.status !== 'CANCELLED' &&
+    b.status !== 'REJECTED' &&
     b.startHour < form.endHour &&
     b.endHour > form.startHour
   )
 })
+
+watch([() => form.date, () => form.startHour, () => form.endHour, showKeyAlert], () => {
+  keyConfirmed.value = false
+})
+
+watch(occupiedSubIds, (occ) => {
+  if (form.subRooms.length > 0) {
+    form.subRooms = form.subRooms.filter((id) => !occ.has(id))
+  }
+}, { immediate: true })
 
 function isSubOccupied(id) {
   return occupiedSubIds.value.has(id)
@@ -271,7 +337,22 @@ function toggleSub(id) {
   else form.subRooms.splice(idx, 1)
 }
 
-async function lookupProfile() {
+function onEmpIdBlur() {
+  const target = form.empId.trim()
+  if (!target) return
+  if (staffInfo.value && String(staffInfo.value.empId).toUpperCase() === target.toUpperCase()) return
+  lookupProfile(true)
+}
+
+function clearSavedEmpId() {
+  localStorage.removeItem(SAVED_EMPID_KEY)
+  hasSavedEmpId.value = false
+  form.empId = ''
+  staffInfo.value = null
+  lookupMsg.value = ''
+}
+
+async function lookupProfile(overwrite = true) {
   errorMsg.value = ''
   lookupMsg.value = ''
   staffInfo.value = null
@@ -282,10 +363,19 @@ async function lookupProfile() {
   try {
     const res = await gasPost('lookupStaffProfile', { empId: targetEmpId })
     staffInfo.value = res
-    if (res.lastUnit) form.unit = res.lastUnit
-    if (res.lastPhone) form.phone = res.lastPhone
-    lookupMsg.value = (res.lastUnit || res.lastPhone)
-      ? '已帶入上次填寫的單位與分機'
+    localStorage.setItem(SAVED_EMPID_KEY, res.empId)
+    hasSavedEmpId.value = true
+    const nextUnit = res.lastUnit || res.unit || ''
+    const nextPhone = res.lastPhone || ''
+    if (overwrite) {
+      form.unit = nextUnit
+      form.phone = nextPhone
+    } else {
+      if (!form.unit && nextUnit) form.unit = nextUnit
+      if (!form.phone && nextPhone) form.phone = nextPhone
+    }
+    lookupMsg.value = (nextUnit || nextPhone)
+      ? '已帶入部門／上次單位與分機'
       : '尚無歷史預約紀錄，請填寫單位與分機'
   } catch (err) {
     errorMsg.value = err.message || '查無此員工編號／員代'
@@ -293,6 +383,12 @@ async function lookupProfile() {
     lookingUp.value = false
   }
 }
+
+onMounted(() => {
+  if (form.empId.trim()) {
+    lookupProfile(false)
+  }
+})
 
 function resetForm() {
   form.title = ''
@@ -358,6 +454,14 @@ async function submit() {
   margin-top: 6px;
   font-size: 12.5px;
   color: var(--ok);
+}
+.key-confirm-lbl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
 }
 .preset-row {
   display: flex;

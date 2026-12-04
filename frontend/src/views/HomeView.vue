@@ -3,12 +3,19 @@
     <LoadingSpinner v-if="loading" modal />
 
     <!-- API 狀態與動作列 -->
-    <div v-if="apiError" class="banner warn-banner">
-      <div>
+    <div v-if="apiError" class="banner" :class="isProd ? 'danger-banner' : 'warn-banner'">
+      <div v-if="isProd">
+        <strong>{{ t('home.prodErrTitle') }}</strong>
+        <span class="sub-tip">（{{ apiError }}）</span>
+      </div>
+      <div v-else>
         <strong>{{ t('home.apiTip') }}</strong>{{ apiError }}
         <span class="sub-tip">{{ t('home.apiSubTip') }}</span>
       </div>
-      <button class="btn sm" @click="useDemoData">{{ t('home.loadDemo') }}</button>
+      <button v-if="isProd" class="btn danger sm" :disabled="loading" @click="loadData({ force: true })">
+        {{ loading ? t('common.syncing') : t('home.reloadBtn') }}
+      </button>
+      <button v-else class="btn sm" @click="useDemoData">{{ t('home.loadDemo') }}</button>
     </div>
 
     <!-- 今日使用中看板 -->
@@ -41,6 +48,9 @@
         >
           {{ t('home.quickSearch') }}
         </button>
+        <router-link to="/booking-modes" class="btn sm ghost" style="text-decoration: none">
+          {{ t('home.modeGuide') }}
+        </router-link>
       </div>
 
       <div class="right-actions">
@@ -49,6 +59,16 @@
         </button>
         <button class="btn" @click="openApplyModal()">{{ t('home.applyBtn') }}</button>
       </div>
+    </div>
+
+    <!-- 線上預約規則提示 -->
+    <div class="rule-banner">
+      <span v-if="publicData.minLeadWorkdays > 0">
+        {{ t('home.ruleLead', { days: publicData.minLeadWorkdays, date: earliestDate, ext: publicData.contactExt ? '（' + publicData.contactExt + '）' : '' }) }}
+      </span>
+      <span v-else>
+        {{ t('home.ruleOpen') }}
+      </span>
     </div>
 
     <!-- 圖例 -->
@@ -64,6 +84,7 @@
       v-if="showQuickSearch"
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
+      :earliestDate="earliestDate"
       @select-slot="openApplyModal"
     />
 
@@ -74,6 +95,9 @@
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
       :holidays="publicData.holidays"
+      :closedPeriods="publicData.closedPeriods"
+      :earliestDate="earliestDate"
+      :minLeadWorkdays="publicData.minLeadWorkdays"
       @select-slot="openApplyModal"
       @view-booking="detailBooking = $event"
     />
@@ -81,7 +105,10 @@
       v-else
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
+      :closedPeriods="publicData.closedPeriods"
       :selectedDate="selectedDate"
+      :earliestDate="earliestDate"
+      :minLeadWorkdays="publicData.minLeadWorkdays"
       @select-slot="openApplyModal"
       @view-booking="detailBooking = $event"
     />
@@ -92,10 +119,12 @@
       :rooms="publicData.rooms"
       :bookings="publicData.bookings"
       :holidays="publicData.holidays"
+      :closedPeriods="publicData.closedPeriods"
       :minLeadWorkdays="publicData.minLeadWorkdays"
+      :contactExt="publicData.contactExt"
       :initialSlot="modalSlot"
       @close="modalSlot = null"
-      @submitted="loadData({ force: true })"
+      @submitted="loadData({ silent: true, force: true })"
     />
 
     <!-- 預約詳情彈窗 -->
@@ -123,7 +152,8 @@ import { useI18n } from '../composables/useI18n'
 import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
-const { publicData, loading, apiError, loadData, useDemoData } = usePublicData()
+const { publicData, earliestDate, loading, apiError, loadData, useDemoData } = usePublicData()
+const isProd = import.meta.env.PROD
 
 const viewMode = ref('date')
 const showQuickSearch = ref(false)
@@ -173,6 +203,11 @@ onUnmounted(() => {
   border: 1px solid var(--accent);
   color: var(--accent);
 }
+.danger-banner {
+  background: rgba(255, 123, 114, 0.14);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
 .sub-tip {
   color: var(--ink-soft);
   font-size: 12.5px;
@@ -197,6 +232,14 @@ onUnmounted(() => {
   align-items: center;
   font-size: 13px;
   margin-bottom: 12px;
+}
+.rule-banner {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  margin-bottom: 10px;
 }
 .sw {
   display: inline-block;

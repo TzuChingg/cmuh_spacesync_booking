@@ -10,9 +10,9 @@
   --booked-bg: #1e3a4c;
   --booked-line: #4a8eb2;
   --booked-ink: #d6eefb;
-  --pending-a: #1f1f1f;
-  --pending-b: #2c2c2c;
-  --pending-line: #7a7a7a;
+  --pending-bg: #3b2d14;
+  --pending-line: #d99b26;
+  --pending-ink: #ffe8b3;
   --ok: #5cd18c;
   --warn: #ffcc71;
   --danger: #ff7b72;
@@ -35,9 +35,9 @@
   --booked-bg: #e0f2fe;
   --booked-line: #0284c7;
   --booked-ink: #0c4a6e;
-  --pending-a: #f1f5f9;
-  --pending-b: #e2e8f0;
-  --pending-line: #94a3b8;
+  --pending-bg: #fef3c7;
+  --pending-line: #d97706;
+  --pending-ink: #78350f;
   --ok: #16a34a;
   --warn: #d97706;
   --danger: #dc2626;
@@ -113,8 +113,9 @@ body {
 .badge.danger { background: rgba(255, 123, 114, 0.15); color: var(--danger); border: 1px solid var(--danger); }
 
 .pending-stripe {
-  background: repeating-linear-gradient(135deg, var(--pending-a) 0 6px, var(--pending-b) 6px 12px);
-  border: 1px dashed var(--pending-line);
+  background: var(--pending-bg) !important;
+  border: 1px solid var(--pending-line) !important;
+  color: var(--pending-ink) !important;
 }
 
 .chip {

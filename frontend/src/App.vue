@@ -8,7 +8,6 @@
 
       <nav class="nav-group">
         <router-link to="/" class="nav-link" active-class="active">{{ t('app.navHome') }}</router-link>
-        <router-link to="/booking-modes" class="nav-link" active-class="active">{{ t('app.navModes') }}</router-link>
         <router-link to="/status" class="nav-link" active-class="active">{{ t('app.navStatus') }}</router-link>
         <router-link to="/admin" class="nav-link" active-class="active">{{ t('app.navAdmin') }}</router-link>
         <button class="btn secondary sm" @click="cycleTheme" :title="themeLabel">
@@ -63,11 +62,16 @@ function adjustFont(delta) {
 
 <style scoped>
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
+  padding-top: 12px;
   padding-bottom: 14px;
   margin-bottom: 18px;
   border-bottom: 2px solid var(--accent);

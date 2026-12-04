@@ -5,6 +5,9 @@
     <section class="card status-card">
       <h2>{{ t('status.title') }}</h2>
       <p class="muted">{{ t('status.desc') }}</p>
+      <div class="hint-banner">
+        {{ t('status.noticeBanner') }}
+      </div>
 
       <form class="query-bar" @submit.prevent="queryByEmpId">
         <input
@@ -16,6 +19,15 @@
         />
         <button class="btn" type="submit" :disabled="loading">
           {{ t('status.queryBtn') }}
+        </button>
+        <button
+          v-if="hasSavedEmpId || empId"
+          type="button"
+          class="btn secondary sm"
+          :disabled="loading"
+          @click="clearSavedEmpId"
+        >
+          {{ t('common.clearSaved') }}
         </button>
       </form>
 
@@ -42,42 +54,73 @@
               <div class="bk-title">{{ bk.title }}</div>
               <div class="bk-meta">
                 <span>{{ t('status.caseId') }}{{ bk.applyId || bk.bookingId }}</span>
-                <span v-if="bk.subRooms && bk.subRooms.length">· 子空間：{{ bk.subRooms.join(', ') }}</span>
+                <span v-if="bk.subRooms && bk.subRooms.length">· {{ t('status.subRoomsPrefix') }}{{ bk.subRooms.join(', ') }}</span>
                 <span v-if="bk.note">· {{ t('status.note') }}{{ bk.note }}</span>
               </div>
             </div>
 
             <div class="bk-actions">
               <button
-                v-if="bk.status === 'PENDING' || bk.status === 'APPROVED'"
+                type="button"
+                class="btn secondary sm"
+                :disabled="loading"
+                @click="rebookFromHistory(bk)"
+              >
+                {{ t('status.rebookBtn') }}
+              </button>
+              <button
+                v-if="bk.status === 'APPROVED'"
                 class="btn danger sm"
                 :disabled="loading"
                 @click="cancelBooking(bk)"
               >
                 {{ t('status.cancelBtn') }}
               </button>
+              <span v-else-if="bk.status === 'PENDING'" class="muted" style="font-size: 12px; margin: 0">
+                {{ t('status.pendingNoCancel') }}
+              </span>
             </div>
           </article>
         </div>
       </div>
     </section>
+
+    <BookingModal
+      v-if="rebookSlot"
+      :rooms="publicData.rooms"
+      :bookings="publicData.bookings"
+      :holidays="publicData.holidays"
+      :closedPeriods="publicData.closedPeriods"
+      :minLeadWorkdays="publicData.minLeadWorkdays"
+      :contactExt="publicData.contactExt"
+      :initialSlot="rebookSlot"
+      @close="rebookSlot = null"
+      @submitted="onRebookSubmitted"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { gasPost } from '../services/api'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
+import BookingModal from '../components/BookingModal.vue'
 import { useI18n } from '../composables/useI18n'
+import { usePublicData } from '../composables/usePublicData'
+
+const SAVED_EMPID_KEY = 'ss_saved_empId'
 
 const { t } = useI18n()
+const { publicData, loadData } = usePublicData()
 
-const empId = ref('')
+const empId = ref(localStorage.getItem(SAVED_EMPID_KEY) || '')
+const hasSavedEmpId = ref(Boolean(localStorage.getItem(SAVED_EMPID_KEY)))
 const loading = ref(false)
 const errorMsg = ref('')
 const actionMsg = ref('')
 const queried = ref(false)
 const bookings = ref([])
+const rebookSlot = ref(null)
 
 function pad2(n) {
   return String(n).padStart(2, '0')
@@ -99,14 +142,28 @@ function statusLabel(status) {
   return map[status] || status
 }
 
+function clearSavedEmpId() {
+  localStorage.removeItem(SAVED_EMPID_KEY)
+  hasSavedEmpId.value = false
+  empId.value = ''
+  bookings.value = []
+  queried.value = false
+  errorMsg.value = ''
+  actionMsg.value = ''
+}
+
 async function queryByEmpId() {
+  const target = empId.value.trim()
+  if (!target) return
   errorMsg.value = ''
   actionMsg.value = ''
   loading.value = true
   try {
-    const res = await gasPost('findApplies', { empId: empId.value.trim() })
+    const res = await gasPost('findApplies', { empId: target })
     bookings.value = res.list || []
     queried.value = true
+    localStorage.setItem(SAVED_EMPID_KEY, target.toUpperCase())
+    hasSavedEmpId.value = true
   } catch (err) {
     errorMsg.value = err.message || '查詢失敗'
   } finally {
@@ -126,6 +183,7 @@ async function cancelBooking(bk) {
       empId: empId.value.trim()
     })
     actionMsg.value = t('status.cancelledOk', { id: bk.applyId || bk.bookingId })
+    await loadData({ silent: true, force: true })
     await queryByEmpId()
   } catch (err) {
     errorMsg.value = err.message || '取消失敗'
@@ -133,6 +191,39 @@ async function cancelBooking(bk) {
     loading.value = false
   }
 }
+
+async function rebookFromHistory(bk) {
+  if (publicData.rooms.length === 0) {
+    loading.value = true
+    try {
+      await loadData({ silent: true })
+    } finally {
+      loading.value = false
+    }
+  }
+  rebookSlot.value = {
+    roomId: bk.roomId,
+    startHour: bk.startHour,
+    endHour: bk.endHour,
+    subRooms: bk.subRooms || [],
+    title: bk.title || '',
+    unit: bk.unit || '',
+    phone: bk.phone || '',
+    empId: empId.value.trim()
+  }
+}
+
+async function onRebookSubmitted() {
+  await loadData({ silent: true, force: true })
+  await queryByEmpId()
+}
+
+onMounted(() => {
+  loadData({ silent: true })
+  if (empId.value.trim()) {
+    queryByEmpId()
+  }
+})
 </script>
 
 <style scoped>
@@ -147,12 +238,21 @@ async function cancelBooking(bk) {
 .muted {
   color: var(--ink-soft);
   font-size: 13.5px;
-  margin: 0 0 14px;
+  margin: 0 0 10px;
+}
+.hint-banner {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  margin-bottom: 14px;
 }
 .query-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  align-items: center;
 }
 .email-input {
   flex: 1;
@@ -218,5 +318,11 @@ async function cancelBooking(bk) {
 .bk-meta {
   font-size: 12.5px;
   color: var(--ink-soft);
+}
+.bk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 </style>

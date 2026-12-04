@@ -2,7 +2,7 @@
   <section class="card">
     <div class="toolbar">
       <div class="date-nav">
-        <button class="btn secondary sm" :disabled="stripStartDate <= todayStr" @click="shiftStrip(-7)">◀ 前 7 天</button>
+        <button class="btn secondary sm" :disabled="stripStartDate <= todayStr" @click="shiftStrip(-7)">{{ t('common.prev7') }}</button>
         <input
           type="date"
           class="input date-input"
@@ -10,13 +10,13 @@
           :value="selectedDate < todayStr ? todayStr : selectedDate"
           @input="onDateInput($event.target.value)"
         />
-        <button class="btn secondary sm" @click="goToday">今天</button>
-        <button class="btn secondary sm" @click="shiftStrip(7)">後 7 天 ▶</button>
+        <button class="btn secondary sm" @click="goToday">{{ t('common.today') }}</button>
+        <button class="btn secondary sm" @click="shiftStrip(7)">{{ t('common.next7') }}</button>
       </div>
 
       <div class="span-switch">
-        <button class="btn sm" :class="daySpan === 1 ? '' : 'secondary'" @click="daySpan = 1">單日</button>
-        <button class="btn sm" :class="daySpan === 3 ? '' : 'secondary'" @click="daySpan = 3">連續 3 天</button>
+        <button class="btn sm" :class="daySpan === 1 ? '' : 'secondary'" @click="daySpan = 1">{{ t('timeline.singleDay') }}</button>
+        <button class="btn sm" :class="daySpan === 3 ? '' : 'secondary'" @click="daySpan = 3">{{ t('timeline.span3') }}</button>
       </div>
     </div>
 
@@ -39,13 +39,14 @@
         </div>
         <div class="sd-sub">
           <span v-if="day.holName" class="sd-hol">{{ day.holName }}</span>
-          <span v-else>{{ day.count }} 場</span>
+          <span v-if="day.holName && day.count > 0"> · </span>
+          <span v-if="!day.holName || day.count > 0">{{ t('common.slotsCount', { count: day.count }) }}</span>
         </div>
       </button>
     </div>
 
     <div class="hint" style="margin-bottom: 10px">
-      點擊／拖曳空白時段可快速申請；點擊已預約區塊可查看詳情
+      {{ t('timeline.dragHint') }}
     </div>
 
     <!-- 桌面版：Date-First 單日 / 連續 3 天全教室時間軸 -->
@@ -53,7 +54,7 @@
       <table class="timeline-table">
         <thead>
           <tr>
-            <th class="room-col sticky-col">空間名稱</th>
+            <th class="room-col sticky-col">{{ t('timeline.spaceHeader') }}</th>
             <th v-for="h in hours" :key="h" class="hour-col">{{ pad2(h) }}:00</th>
           </tr>
         </thead>
@@ -63,9 +64,9 @@
             <tr class="date-divider-row">
               <td colspan="18" class="date-divider-cell" :class="{ 'is-hol': dInfo.isHoliday || dInfo.isWeekend }">
                 <strong>{{ dInfo.date }}（星期{{ dInfo.wdLabel }}）</strong>
-                <span v-if="dInfo.date === todayStr" class="badge ok" style="margin-left: 8px">今天</span>
+                <span v-if="dInfo.date === todayStr" class="badge ok" style="margin-left: 8px">{{ t('common.today') }}</span>
                 <span v-if="dInfo.holName" class="badge danger" style="margin-left: 8px">{{ dInfo.holName }}</span>
-                <span v-else-if="dInfo.isWeekend" class="badge warn" style="margin-left: 8px">週末</span>
+                <span v-else-if="dInfo.isWeekend" class="badge warn" style="margin-left: 8px">{{ t('common.holiday') }}</span>
               </td>
             </tr>
 
@@ -78,7 +79,7 @@
                     class="expand-btn"
                     @click="toggleExpand(dInfo.date, room.roomId)"
                   >
-                    {{ isExpanded(dInfo.date, room.roomId) ? '▲ 收合子空間' : '▼ 展開子空間' }}
+                    {{ isExpanded(dInfo.date, room.roomId) ? t('timeline.collapseSub') : t('timeline.expandSub') }}
                   </button>
                 </td>
                 <template v-for="cell in buildRowCells(dInfo.date, room.roomId, null)" :key="cell.key">
@@ -93,23 +94,27 @@
                     @click="handleBookingCellClick(dInfo.date, room, cell)"
                   >
                     <div class="bk-title">
-                      <span v-if="cell.overlapCount > 1" class="multi-badge">共 {{ cell.overlapCount }} 筆</span>
+                      <span v-if="cell.overlapCount > 1" class="multi-badge">{{ t('timeline.multiBadge', { count: cell.overlapCount }) }}</span>
                       {{ cell.booking.title }}
+                      <span v-if="cell.booking.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
                     </div>
                     <div class="bk-meta">
-                      {{ cell.overlapCount > 1 ? '點擊展開各子空間明細' : `${cell.booking.unit} · ${cell.booking.borrowerName}` }}
+                      {{ (room.hasSubRooms && cell.overlapCount > 1) ? t('timeline.subDetailHint') : `${cell.booking.unit} · ${cell.booking.borrowerName}` }}
                     </div>
                   </td>
                   <td
                     v-else
                     class="slot-cell"
                     :class="{
-                      'slot-disabled': !room.allowOnline,
+                      'slot-disabled': !room.allowOnline || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
                       'slot-selected': isCellSelected(dInfo.date, room.roomId, null, cell.hour)
                     }"
-                    @mousedown="room.allowOnline && startDrag(dInfo.date, room.roomId, null, cell.hour)"
-                    @mouseenter="onDragEnter(dInfo.date, room.roomId, null, cell.hour)"
-                  />
+                    :title="cellDisabledTitle(room.roomId, dInfo.date, cell.hour)"
+                    @mousedown="room.allowOnline && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, null, cell.hour)"
+                    @mouseenter="!isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && onDragEnter(dInfo.date, room.roomId, null, cell.hour)"
+                  >
+                    <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">{{ t('timeline.closedMini') }}</span>
+                  </td>
                 </template>
               </tr>
 
@@ -128,19 +133,25 @@
                       :class="{ 'pending-stripe': cell.booking.status === 'PENDING' }"
                       @click="$emit('view-booking', cell.booking)"
                     >
-                      <div class="bk-title">{{ cell.booking.title }}</div>
+                      <div class="bk-title">
+                        {{ cell.booking.title }}
+                        <span v-if="cell.booking.status === 'PENDING'">(審核中)</span>
+                      </div>
                       <div class="bk-meta">{{ cell.booking.unit }}</div>
                     </td>
                     <td
                       v-else
                       class="slot-cell"
                       :class="{
-                        'slot-disabled': !sub.open,
+                        'slot-disabled': !sub.open || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
                         'slot-selected': isCellSelected(dInfo.date, room.roomId, sub.id, cell.hour)
                       }"
-                      @mousedown="sub.open && startDrag(dInfo.date, room.roomId, sub.id, cell.hour)"
-                      @mouseenter="onDragEnter(dInfo.date, room.roomId, sub.id, cell.hour)"
-                    />
+                      :title="cellDisabledTitle(room.roomId, dInfo.date, cell.hour)"
+                      @mousedown="sub.open && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, sub.id, cell.hour)"
+                      @mouseenter="!isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && onDragEnter(dInfo.date, room.roomId, sub.id, cell.hour)"
+                    >
+                      <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">休館</span>
+                    </td>
                   </template>
                 </tr>
               </template>
@@ -182,7 +193,10 @@
                 ({{ bk.subRooms.map(id => 'OSCE ' + pad2(id)).join(', ') }})
               </span>
             </div>
-            <div class="m-title">{{ bk.title }}</div>
+            <div class="m-title">
+              {{ bk.title }}
+              <span v-if="bk.status === 'PENDING'">(審核中)</span>
+            </div>
             <div class="m-meta">{{ bk.unit }} · {{ bk.borrowerName }}</div>
           </div>
         </div>
@@ -194,18 +208,46 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useI18n } from '../composables/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   rooms: { type: Array, required: true },
   bookings: { type: Array, required: true },
   holidays: { type: Array, default: () => [] },
-  selectedDate: { type: String, required: true }
+  closedPeriods: { type: Array, default: () => [] },
+  selectedDate: { type: String, required: true },
+  earliestDate: { type: String, default: () => getTodayStr() },
+  minLeadWorkdays: { type: Number, default: 0 }
 })
+
+function isLeadLocked(dateStr) {
+  return Boolean(props.earliestDate && dateStr < props.earliestDate)
+}
+
+function closedReasonAt(roomId, dateStr, hour) {
+  const hit = (props.closedPeriods || []).find((c) =>
+    (c.roomId === '*' || c.roomId === roomId) &&
+    dateStr >= String(c.startDate).slice(0, 10) &&
+    dateStr <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) <= hour &&
+    Number(c.endHour) > hour
+  )
+  return hit ? (hit.reason || '休館維護') : ''
+}
+
+function cellDisabledTitle(roomId, dateStr, hour) {
+  const closed = closedReasonAt(roomId, dateStr, hour)
+  if (closed) return t('timeline.closedTooltip', { reason: closed })
+  if (isLeadLocked(dateStr)) return t('timeline.leadTooltip', { days: props.minLeadWorkdays })
+  return ''
+}
 
 const emit = defineEmits(['update:selectedDate', 'select-slot', 'view-booking'])
 
 const hours = Array.from({ length: 17 }, (_, i) => i + 7)
-const weekdayNames = ['日', '一', '二', '三', '四', '五', '六']
+const weekdayNames = computed(() => t('common.weekdays'))
 const todayStr = getTodayStr()
 const daySpan = ref(1)
 const stripStartDate = ref(props.selectedDate >= todayStr ? props.selectedDate : todayStr)
@@ -245,7 +287,7 @@ function buildDayMeta(dateStr) {
   const count = props.bookings.filter((b) => b.date === dateStr).length
   return {
     date: dateStr,
-    wdLabel: weekdayNames[wd],
+    wdLabel: weekdayNames.value[wd],
     isWeekend: wd === 0 || wd === 6,
     isHoliday: hol ? hol.isHoliday : false,
     holName: hol && hol.isHoliday ? hol.name : '',
@@ -544,6 +586,11 @@ thead .sticky-col {
     var(--disabled-stripe) 7px
   );
   cursor: not-allowed;
+}
+.closed-mini {
+  font-size: 10px;
+  color: var(--danger);
+  font-weight: 700;
 }
 .bk-cell {
   background: var(--booked-bg);

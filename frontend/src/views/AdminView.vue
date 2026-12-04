@@ -22,13 +22,14 @@
           <strong>{{ user.name }}</strong>（{{ user.role }}）
         </div>
         <div class="admin-tabs">
-          <button class="btn sm" :class="tab === 'pending' ? '' : 'secondary'" @click="loadPending">待審核案件</button>
-          <button class="btn sm" :class="tab === 'schedule' ? '' : 'secondary'" @click="loadSchedule">排程管理</button>
-          <button class="btn sm" :class="tab === 'import' ? '' : 'secondary'" @click="tab = 'import'">批次匯入</button>
-          <button class="btn sm" :class="tab === 'closed' ? '' : 'secondary'" @click="loadClosed">休館維護</button>
-          <button class="btn sm" :class="tab === 'stats' ? '' : 'secondary'" @click="loadStats">使用率統計</button>
-          <button class="btn sm ghost" @click="syncCalendar">同步日曆</button>
-          <button class="btn sm danger" @click="logout">登出</button>
+          <button class="btn sm" :class="tab === 'pending' ? '' : 'secondary'" @click="loadPending">{{ t('admin.pendingTab') }}</button>
+          <button class="btn sm" :class="tab === 'schedule' ? '' : 'secondary'" @click="loadSchedule">{{ t('admin.scheduleTab') }}</button>
+          <button class="btn sm" :class="tab === 'import' ? '' : 'secondary'" @click="tab = 'import'">{{ t('admin.importTab') }}</button>
+          <button class="btn sm" :class="tab === 'closed' ? '' : 'secondary'" @click="loadClosed">{{ t('admin.closedTab') }}</button>
+          <button class="btn sm" :class="tab === 'stats' ? '' : 'secondary'" @click="loadStats">{{ t('admin.statsTab') }}</button>
+          <button class="btn sm" :class="tab === 'settings' ? '' : 'secondary'" @click="loadSettings">{{ t('admin.settingsTab') }}</button>
+          <button class="btn sm ghost" @click="syncCalendar">{{ t('admin.syncCal') }}</button>
+          <button class="btn sm danger" @click="logout">{{ t('admin.logout') }}</button>
         </div>
       </div>
 
@@ -37,32 +38,105 @@
 
       <!-- 1. 待審核案件 -->
       <div v-if="tab === 'pending'">
-        <div v-if="pendingList.length === 0" class="muted">目前無待審核案件。</div>
-        <div v-for="item in pendingList" :key="item.applyId" class="pending-row">
+        <div v-if="expiredPendingCount > 0" class="expired-toolbar">
+          <span class="muted">{{ t('admin.expiredCountText', { count: expiredPendingCount }) }}</span>
+          <button class="btn danger sm" :disabled="loading" @click="rejectAllExpired">
+            {{ t('admin.rejectAllExpired', { count: expiredPendingCount }) }}
+          </button>
+        </div>
+        <div v-if="pendingList.length === 0" class="muted">{{ t('admin.noPending') }}</div>
+        <div v-for="item in pendingList" :key="item.applyId" class="pending-row" :class="{ 'expired-row': isPendingExpired(item) }">
           <div>
-            <strong>{{ item.applyId }}</strong> · {{ item.title }}（{{ item.unit }}）
-            <div class="muted">{{ item.date }} {{ item.startHour }}:00-{{ item.endHour }}:00 · 空間 {{ item.roomId }}</div>
+            <strong>{{ item.applyId }}</strong>
+            <span v-if="isPendingExpired(item)" class="badge danger" style="margin-left: 6px">{{ t('admin.expiredBadge') }}</span>
+            · {{ item.title }}（{{ item.unit }}）
+            <div class="muted">{{ item.date }} {{ item.startHour }}:00-{{ item.endHour }}:00 · {{ t('admin.spacePrefix') }}{{ item.roomId }}</div>
           </div>
           <div class="row-actions">
-            <button class="btn sm" @click="approve(item.applyId)">核准</button>
-            <button class="btn sm danger" @click="reject(item.applyId)">駁回</button>
+            <button class="btn sm" @click="approve(item.applyId)">{{ t('admin.approve') }}</button>
+            <button class="btn sm danger" @click="reject(item.applyId)">{{ t('admin.reject') }}</button>
           </div>
         </div>
       </div>
 
       <!-- 2. 排程管理（管理員直接登記與維護） -->
       <div v-if="tab === 'schedule'">
-        <form class="inline-form" @submit.prevent="createDirectBooking">
-          <select v-model="newBk.roomId" class="select sm-w" required>
-            <option v-for="r in roomsList" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
-          </select>
-          <input v-model="newBk.date" type="date" class="input sm-w" required />
-          <input v-model.number="newBk.startHour" type="number" min="7" max="23" class="input xs-w" placeholder="起" required />
-          <input v-model.number="newBk.endHour" type="number" min="8" max="24" class="input xs-w" placeholder="訖" required />
-          <input v-model="newBk.title" type="text" class="input md-w" placeholder="活動名稱" required />
-          <input v-model="newBk.unit" type="text" class="input sm-w" placeholder="單位" required />
-          <input v-model="newBk.borrowerName" type="text" class="input sm-w" placeholder="借用人" required />
-          <button class="btn sm" type="submit">＋ 直接登記</button>
+        <form class="schedule-form-card" @submit.prevent="createDirectBooking">
+          <div class="inline-form" style="margin-bottom: 10px; padding: 0; border: none; background: transparent">
+            <select v-model="newBk.roomId" class="select sm-w" required>
+              <option v-for="r in roomsList" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
+            </select>
+            <input v-model="newBk.date" type="date" class="input sm-w" required />
+            <select v-model.number="newBk.startHour" class="select sm-w" aria-label="開始時間">
+              <option v-for="h in HOURS" :key="h" :value="h">{{ pad2(h) }}:00</option>
+            </select>
+            <span>～</span>
+            <select v-model.number="newBk.endHour" class="select sm-w" aria-label="結束時間">
+              <option v-for="h in endHoursOptions" :key="h" :value="h">{{ pad2(h) }}:00</option>
+            </select>
+            <input v-model="newBk.title" type="text" class="input md-w" placeholder="活動名稱" required />
+            <input v-model="newBk.unit" type="text" class="input sm-w" placeholder="單位" required />
+            <input v-model="newBk.borrowerName" type="text" class="input sm-w" placeholder="借用人" required />
+            <button class="btn sm" type="submit" :disabled="loading">＋ 直接登記</button>
+          </div>
+
+          <!-- 當日空間即時狀態條（07:00-23:00） -->
+          <div class="strip-wrap">
+            <div class="strip-meta">
+              <span class="muted">
+                <strong>{{ selectedScheduleRoom?.name || newBk.roomId }}</strong> · {{ newBk.date }} 即時狀態條（點選空白格設定起訖時間）
+              </span>
+              <span class="strip-legend">
+                <span><i class="lg lg-free"></i> 可約</span>
+                <span><i class="lg lg-approved"></i> 已借</span>
+                <span><i class="lg lg-pending"></i> 審核中</span>
+                <span><i class="lg lg-closed"></i> 休館</span>
+              </span>
+            </div>
+            <div class="admin-hour-strip">
+              <button
+                v-for="h in HOURS"
+                :key="h"
+                type="button"
+                class="ah-cell"
+                :class="[
+                  'st-' + getHourStatus(h).type,
+                  { 'is-picked': h >= newBk.startHour && h < newBk.endHour }
+                ]"
+                :disabled="!getHourStatus(h).clickable"
+                :title="getHourStatus(h).title || ''"
+                @click="onAdminHourClick(h)"
+              >
+                <span class="ah-hour">{{ pad2(h) }}</span>
+                <span class="ah-lbl">{{ getHourStatus(h).label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 子空間多選列 -->
+          <div v-if="selectedScheduleRoom?.hasSubRooms" class="subroom-box">
+            <div class="sub-head">
+              <span class="muted"><strong>選擇子空間（可複選）：</strong></span>
+              <div class="row-actions">
+                <button type="button" class="btn secondary sm" @click="selectAllAvailableScheduleSubs">全選可用</button>
+                <button type="button" class="btn secondary sm" @click="newBk.subRooms = []">清空</button>
+              </div>
+            </div>
+            <div class="sub-grid">
+              <button
+                v-for="sub in parsedScheduleSubRooms"
+                :key="sub.id"
+                type="button"
+                class="chip"
+                :class="{ active: newBk.subRooms.includes(sub.id) }"
+                :disabled="occupiedScheduleSubIds.has(sub.id)"
+                @click="toggleScheduleSub(sub.id)"
+              >
+                {{ sub.label || ('分組室 ' + pad2(sub.id)) }}
+                <template v-if="occupiedScheduleSubIds.has(sub.id)">（已借出）</template>
+              </button>
+            </div>
+          </div>
         </form>
 
         <div class="filter-row">
@@ -133,18 +207,57 @@
           <span>場次：{{ s.count }} ｜ 總時數：{{ s.totalHours }} 小時 ｜ 未使用：{{ s.unusedCount }}</span>
         </div>
       </div>
+
+      <!-- 6. 系統規則設定 -->
+      <div v-if="tab === 'settings'">
+        <form class="form-col" style="max-width: 520px" @submit.prevent="saveSystemSettings">
+          <div class="fld">
+            <label>{{ t('admin.leadDaysLabel') }}</label>
+            <input
+              v-model.number="settingsForm.minLeadWorkdays"
+              type="number"
+              min="0"
+              max="30"
+              class="input"
+              required
+            />
+            <div class="muted" style="margin-top: 4px">
+              {{ t('admin.leadDaysHint') }}
+            </div>
+          </div>
+
+          <div class="fld">
+            <label>{{ t('admin.contactExtLabel') }}</label>
+            <input
+              v-model="settingsForm.contactExt"
+              type="text"
+              class="input"
+              :placeholder="t('admin.contactExtPlaceholder')"
+            />
+            <div class="muted" style="margin-top: 4px">
+              {{ t('admin.contactExtHint') }}
+            </div>
+          </div>
+
+          <div>
+            <button class="btn" type="submit" :disabled="loading">{{ t('admin.saveSettings') }}</button>
+          </div>
+        </form>
+      </div>
     </section>
   </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { gasGet, gasPost } from '../services/api'
 import { getTodayStr } from '../utils/date'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { useI18n } from '../composables/useI18n'
+import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
+const { publicData, loadData } = usePublicData()
 const loading = ref(false)
 const loadingText = ref('')
 
@@ -159,21 +272,77 @@ const authError = ref('')
 const tab = ref('pending')
 const pendingList = ref([])
 const statsList = ref([])
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 7)
 const roomsList = ref([])
 const bookingsList = ref([])
 const closedList = ref([])
 const scheduleDateFilter = ref(getTodayStr())
 const msg = ref('')
 const errMsg = ref('')
+const stripAnchorHour = ref(null)
 
 const newBk = reactive({
   roomId: 'R01',
   date: getTodayStr(),
   startHour: 9,
   endHour: 11,
+  subRooms: [],
   title: '',
   unit: '',
   borrowerName: ''
+})
+
+const endHoursOptions = computed(() =>
+  Array.from({ length: 24 - newBk.startHour }, (_, i) => newBk.startHour + i + 1)
+)
+
+const selectedScheduleRoom = computed(() =>
+  roomsList.value.find((r) => r.roomId === newBk.roomId) || null
+)
+
+const parsedScheduleSubRooms = computed(() => {
+  try {
+    return JSON.parse(selectedScheduleRoom.value?.subRoomsJson || '[]').filter((s) => s.open)
+  } catch {
+    return []
+  }
+})
+
+const occupiedScheduleSubIds = computed(() => {
+  const ids = new Set()
+  if (!selectedScheduleRoom.value?.hasSubRooms) return ids
+  bookingsList.value.forEach((b) => {
+    if (
+      b.roomId === newBk.roomId &&
+      b.date === newBk.date &&
+      b.status !== 'CANCELLED' &&
+      b.status !== 'REJECTED' &&
+      b.startHour < newBk.endHour &&
+      b.endHour > newBk.startHour
+    ) {
+      ;(b.subRooms || []).forEach((id) => ids.add(id))
+    }
+  })
+  return ids
+})
+
+watch(() => newBk.startHour, (sh) => {
+  if (newBk.endHour <= sh) newBk.endHour = Math.min(24, sh + 1)
+})
+
+watch(() => newBk.roomId, () => {
+  newBk.subRooms = []
+  stripAnchorHour.value = null
+})
+
+watch(() => newBk.date, () => {
+  stripAnchorHour.value = null
+})
+
+watch(occupiedScheduleSubIds, (occ) => {
+  if (newBk.subRooms.length > 0) {
+    newBk.subRooms = newBk.subRooms.filter((id) => !occ.has(id))
+  }
 })
 
 const csvText = ref('')
@@ -189,15 +358,70 @@ const newClosed = reactive({
   reason: ''
 })
 
+const settingsForm = reactive({
+  minLeadWorkdays: Number(publicData.minLeadWorkdays ?? 0),
+  contactExt: publicData.contactExt || ''
+})
+
 const filteredBookings = computed(() => {
   if (!scheduleDateFilter.value) return bookingsList.value.slice(0, 50)
   return bookingsList.value.filter((b) => b.date === scheduleDateFilter.value)
 })
 
+const expiredPendingCount = computed(() =>
+  pendingList.value.filter(isPendingExpired).length
+)
+
 function clearAlerts() {
   msg.value = ''
   errMsg.value = ''
 }
+
+function isPendingExpired(item) {
+  const ds = String(item.date || '').slice(0, 10)
+  const today = getTodayStr()
+  if (!ds) return false
+  if (ds < today) return true
+  if (ds === today) {
+    const curHour = new Date().getHours()
+    return Number(item.endHour) <= curHour
+  }
+  return false
+}
+
+async function runWithLoading(text, fn) {
+  loadingText.value = text
+  loading.value = true
+  try {
+    await fn()
+  } finally {
+    loading.value = false
+    loadingText.value = ''
+  }
+}
+
+function handleAuthExpired(e) {
+  token.value = ''
+  user.value = null
+  errMsg.value = ''
+  msg.value = ''
+  authError.value = e?.detail?.message || '登入已逾時，請重新登入'
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('ss-auth-expired', handleAuthExpired)
+  }
+  if (user.value && token.value) {
+    loadPending()
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('ss-auth-expired', handleAuthExpired)
+  }
+})
 
 async function login() {
   authError.value = ''
@@ -240,73 +464,198 @@ async function loadPending() {
 
 async function approve(applyId) {
   clearAlerts()
-  try {
-    await gasPost('approveApply', { applyId }, token.value)
-    msg.value = `已核准 ${applyId}`
-    loadPending()
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading('核准申請中...', async () => {
+    try {
+      await gasPost('approveApply', { applyId }, token.value)
+      msg.value = `已核准 ${applyId}`
+      await Promise.all([loadPending(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function reject(applyId) {
   const reason = prompt('請輸入駁回原因：', '時段衝突或不符合規定')
   if (!reason) return
   clearAlerts()
-  try {
-    await gasPost('rejectApply', { applyId, reason }, token.value)
-    msg.value = `已駁回 ${applyId}`
-    loadPending()
-  } catch (err) {
-    errMsg.value = err.message
+  await runWithLoading('駁回申請中...', async () => {
+    try {
+      await gasPost('rejectApply', { applyId, reason }, token.value)
+      msg.value = `已駁回 ${applyId}`
+      await Promise.all([loadPending(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
+}
+
+async function rejectAllExpired() {
+  if (!confirm(`確定一次駁回所有 ${expiredPendingCount.value} 筆已過期的待審核申請嗎？`)) return
+  clearAlerts()
+  await runWithLoading('批次駁回過期申請中...', async () => {
+    try {
+      const res = await gasPost('rejectExpiredApplies', {}, token.value)
+      msg.value = `已完成清理，共駁回 ${res.rejectedCount || 0} 筆過期申請`
+      await Promise.all([loadPending(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0')
+}
+
+function getClosedReasonAt(roomId, dateStr, hour) {
+  const periods = closedList.value.length > 0 ? closedList.value : (publicData.closedPeriods || [])
+  const hit = periods.find((c) =>
+    (c.roomId === '*' || c.roomId === roomId) &&
+    dateStr >= String(c.startDate).slice(0, 10) &&
+    dateStr <= String(c.endDate).slice(0, 10) &&
+    Number(c.startHour) <= hour &&
+    Number(c.endHour) > hour
+  )
+  return hit ? (hit.reason || '休館維護') : ''
+}
+
+function getHourStatus(hour) {
+  const closedReason = getClosedReasonAt(newBk.roomId, newBk.date, hour)
+  if (closedReason) {
+    return { type: 'closed', label: '休館', clickable: false, title: `休館維護：${closedReason}` }
   }
+
+  const hits = bookingsList.value.filter(
+    (b) =>
+      b.roomId === newBk.roomId &&
+      b.date === newBk.date &&
+      b.status !== 'CANCELLED' &&
+      b.status !== 'REJECTED' &&
+      b.startHour <= hour &&
+      b.endHour > hour
+  )
+
+  if (hits.length === 0) {
+    return { type: 'free', label: '可約', clickable: true, title: `${pad2(hour)}:00-${pad2(hour + 1)}:00 可登記` }
+  }
+
+  if (selectedScheduleRoom.value?.hasSubRooms) {
+    const openSubs = parsedScheduleSubRooms.value
+    const occSet = new Set()
+    let hasWholeRoom = false
+    hits.forEach((b) => {
+      if (!b.subRooms || b.subRooms.length === 0) hasWholeRoom = true
+      else b.subRooms.forEach((id) => occSet.add(id))
+    })
+    const allBusy = hasWholeRoom || (openSubs.length > 0 && openSubs.every((s) => occSet.has(s.id)))
+    if (!allBusy) {
+      return { type: 'partial', label: '部分已借', clickable: true, title: '部分已借（可選剩餘子空間）' }
+    }
+  }
+
+  const hasPending = hits.some((b) => b.status === 'PENDING')
+  if (hasPending) {
+    return { type: 'pending', label: '審核中', clickable: false, title: `${hits[0].title}（審核中，請至待審核分頁處理）` }
+  }
+  return { type: 'approved', label: hits[0].title.slice(0, 4), clickable: false, title: `${hits[0].title}（已核准）` }
+}
+
+function onAdminHourClick(hour) {
+  if (!getHourStatus(hour).clickable) return
+  if (stripAnchorHour.value === null) {
+    stripAnchorHour.value = hour
+    newBk.startHour = hour
+    newBk.endHour = hour + 1
+    return
+  }
+  const s = Math.min(stripAnchorHour.value, hour)
+  const e = Math.max(stripAnchorHour.value, hour) + 1
+  for (let h = s; h < e; h++) {
+    if (!getHourStatus(h).clickable) {
+      stripAnchorHour.value = hour
+      newBk.startHour = hour
+      newBk.endHour = hour + 1
+      return
+    }
+  }
+  newBk.startHour = s
+  newBk.endHour = e
+  stripAnchorHour.value = null
+}
+
+function toggleScheduleSub(id) {
+  const idx = newBk.subRooms.indexOf(id)
+  if (idx === -1) newBk.subRooms.push(id)
+  else newBk.subRooms.splice(idx, 1)
+}
+
+function selectAllAvailableScheduleSubs() {
+  newBk.subRooms = parsedScheduleSubRooms.value
+    .filter((s) => !occupiedScheduleSubIds.value.has(s.id))
+    .map((s) => s.id)
 }
 
 async function loadSchedule() {
   clearAlerts()
   tab.value = 'schedule'
-  try {
-    const pub = await gasGet('getPublicData')
-    roomsList.value = pub.rooms || []
-    bookingsList.value = pub.bookings || []
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading('載入排程資料中...', async () => {
+    try {
+      const pub = await gasGet('getPublicData')
+      roomsList.value = pub.rooms || []
+      bookingsList.value = pub.bookings || []
+      closedList.value = pub.closedPeriods || []
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function createDirectBooking() {
   clearAlerts()
-  try {
-    await gasPost('saveBooking', { ...newBk }, token.value)
-    msg.value = `已直接登記「${newBk.title}」`
-    newBk.title = ''
-    loadSchedule()
-  } catch (err) {
-    errMsg.value = err.message
+  if (selectedScheduleRoom.value?.hasSubRooms && newBk.subRooms.length === 0) {
+    errMsg.value = '請至少選擇一間開放且尚未被借用的子空間。'
+    return
   }
+  await runWithLoading('登記排程中...', async () => {
+    try {
+      await gasPost('saveBooking', { ...newBk }, token.value)
+      msg.value = `已直接登記「${newBk.title}」`
+      newBk.title = ''
+      newBk.subRooms = []
+      stripAnchorHour.value = null
+      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function toggleUnused(bk) {
   clearAlerts()
-  try {
-    await gasPost('markUnused', { bookingId: bk.bookingId, isUnused: !bk.isUnused }, token.value)
-    msg.value = '已更新使用狀態'
-    loadSchedule()
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading('更新狀態中...', async () => {
+    try {
+      await gasPost('markUnused', { bookingId: bk.bookingId, isUnused: !bk.isUnused }, token.value)
+      msg.value = '已更新使用狀態'
+      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function removeBooking(bookingId) {
   if (!confirm('確定刪除此筆排程？')) return
   clearAlerts()
-  try {
-    await gasPost('deleteBooking', { bookingId }, token.value)
-    msg.value = '已移至回收桶'
-    loadSchedule()
-  } catch (err) {
-    errMsg.value = err.message
-  }
+  await runWithLoading('刪除排程中...', async () => {
+    try {
+      await gasPost('deleteBooking', { bookingId }, token.value)
+      msg.value = '已移至回收桶'
+      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 function parseCsvRows() {
@@ -347,6 +696,7 @@ async function commitImport() {
     csvText.value = ''
     importRows.value = []
     importChecks.value = []
+    await loadData({ silent: true, force: true })
   } catch (err) {
     errMsg.value = err.message
   }
@@ -370,7 +720,7 @@ async function addClosed() {
     await gasPost('manageClosedPeriods', { op: 'add', ...newClosed }, token.value)
     msg.value = '已新增休館／維護時段'
     newClosed.reason = ''
-    loadClosed()
+    await Promise.all([loadClosed(), loadData({ silent: true, force: true })])
   } catch (err) {
     errMsg.value = err.message
   }
@@ -396,6 +746,36 @@ function exportStatsCsv() {
   a.download = 'spacesync_usage_stats.csv'
   a.click()
   URL.revokeObjectURL(url)
+}
+
+async function loadSettings() {
+  clearAlerts()
+  tab.value = 'settings'
+  await runWithLoading('載入系統設定中...', async () => {
+    try {
+      await loadData({ silent: true, force: true })
+      settingsForm.minLeadWorkdays = Number(publicData.minLeadWorkdays ?? 0)
+      settingsForm.contactExt = publicData.contactExt || ''
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
+}
+
+async function saveSystemSettings() {
+  clearAlerts()
+  await runWithLoading('儲存系統規則設定中...', async () => {
+    try {
+      await gasPost('updateSystemSettings', {
+        minLeadWorkdays: Number(settingsForm.minLeadWorkdays),
+        contactExt: settingsForm.contactExt.trim()
+      }, token.value)
+      await loadData({ silent: true, force: true })
+      msg.value = '已更新系統規則設定'
+    } catch (err) {
+      errMsg.value = err.message
+    }
+  })
 }
 
 async function syncCalendar() {
@@ -446,6 +826,128 @@ async function syncCalendar() {
   border-radius: 8px;
   margin-bottom: 12px;
 }
+.schedule-form-card {
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.strip-wrap {
+  margin-bottom: 10px;
+}
+.strip-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.strip-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.lg {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  margin-right: 3px;
+}
+.lg-free { background: var(--surface); border: 1px solid var(--line); }
+.lg-approved { background: var(--booked-bg); border: 1px solid var(--booked-line); }
+.lg-pending { background: var(--pending-bg); border: 1px solid var(--pending-line); }
+.lg-closed { background: var(--disabled-stripe); border: 1px solid var(--line); }
+.admin-hour-strip {
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  gap: 4px;
+}
+.ah-cell {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 2px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ah-cell.st-free:hover,
+.ah-cell.st-partial:hover {
+  border-color: var(--accent);
+}
+.ah-cell.st-approved {
+  background: var(--booked-bg);
+  border-color: var(--booked-line);
+  color: var(--booked-ink);
+  cursor: not-allowed;
+}
+.ah-cell.st-pending {
+  background: var(--pending-bg);
+  border-color: var(--pending-line);
+  color: var(--pending-ink);
+  cursor: not-allowed;
+}
+.ah-cell.st-closed {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--disabled-bg),
+    var(--disabled-bg) 5px,
+    var(--disabled-stripe) 5px,
+    var(--disabled-stripe) 7px
+  );
+  color: var(--danger);
+  cursor: not-allowed;
+}
+.ah-cell.st-partial {
+  border-style: dashed;
+  border-color: var(--booked-line);
+}
+.ah-cell.is-picked {
+  outline: 2px solid var(--accent);
+  background: rgba(255, 204, 113, 0.2);
+}
+.ah-hour {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ah-lbl {
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+}
+.subroom-box {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.sub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sub-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .admin-hour-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .filter-row {
   margin-bottom: 10px;
 }
@@ -460,6 +962,23 @@ async function syncCalendar() {
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px dashed var(--line);
+}
+.expired-row {
+  border-left: 3px solid var(--danger);
+  padding-left: 10px;
+  background: rgba(255, 123, 114, 0.06);
+}
+.expired-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background: rgba(255, 123, 114, 0.08);
 }
 .import-preview {
   margin-top: 12px;

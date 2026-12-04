@@ -33,7 +33,19 @@ export async function gasPost(action, payload = {}, token = '') {
   });
   const json = await res.json();
   if (!json.ok) {
-    throw new Error(json.message || json.error || 'API 操作失敗');
+    const code = String(json.error || '');
+    if (code === 'UNAUTHORIZED' || code === 'SESSION_EXPIRED') {
+      localStorage.removeItem('ss_token');
+      localStorage.removeItem('ss_user');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('ss-auth-expired', {
+          detail: { message: '登入已逾時，請重新登入' }
+        }));
+      }
+    }
+    const err = new Error(json.message || json.error || 'API 操作失敗');
+    err.code = code;
+    throw err;
   }
   return json.data;
 }
@@ -53,7 +65,8 @@ export function getDemoPublicData() {
     rev: 'DEMO',
     orgName: '某教學單位（離線預覽）',
     openMonthsCount: 3,
-    minLeadWorkdays: 3,
+    minLeadWorkdays: 0,
+    contactExt: '1234',
     rooms: [
       { roomId: 'R01', name: '大型階梯會議室 (78人)', capacity: 78, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' },
       { roomId: 'R02', name: '情境模擬室 A', capacity: 20, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: '' },
