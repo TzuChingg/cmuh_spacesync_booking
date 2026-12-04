@@ -186,6 +186,11 @@ function bumpRevAndClearCache_() {
 function submitApply_(payload) {
   validateBookingInput_(payload);
 
+  const staff = findActiveStaffByEmail_(payload.email);
+  if (!staff) {
+    throw createError_('STAFF_EMAIL_REQUIRED', '僅限內部人員申請，查無此內部人員信箱（請確認是否輸入正確）。');
+  }
+
   const settings = getSettingsMap_();
   const minLead = Number(settings.minLeadWorkdays || 3);
   if (!checkLeadWorkdays_(payload.date, minLead)) {
@@ -201,8 +206,6 @@ function submitApply_(payload) {
 
   const now = new Date();
   const applyId = generateApplyId_(now);
-  const token = Utilities.getUuid().replace(/-/g, '');
-  const expiresAt = new Date(now.getTime() + TOKEN_TTL_MS).toISOString();
   const keyRequired = isKeyRequired_(payload.date, payload.startHour, payload.endHour);
 
   const rowObj = {
@@ -216,14 +219,14 @@ function submitApply_(payload) {
     title: String(payload.title).trim(),
     unit: String(payload.unit).trim(),
     borrowerName: String(payload.borrowerName).trim(),
-    empId: String(payload.empId || '').trim(),
+    empId: String(payload.empId || staff.empId || '').trim(),
     email: String(payload.email).trim().toLowerCase(),
     phone: String(payload.phone || '').trim(),
     attendees: Number(payload.attendees || 0),
     note: String(payload.note || '').trim(),
-    status: 'UNCONFIRMED',
-    confirmToken: hashText_(token),
-    tokenExpiresAt: expiresAt,
+    status: 'PENDING',
+    confirmToken: '',
+    tokenExpiresAt: '',
     keyRequired: keyRequired,
     isUnused: false,
     gcalEventId: '',
@@ -232,19 +235,10 @@ function submitApply_(payload) {
   };
 
   appendRowObj_('Bookings', rowObj);
+  bumpRevAndClearCache_();
   writeAudit_('PUBLIC', 'APPLY', applyId, { roomId: payload.roomId, date: payload.date }, payload.clientMeta);
 
-  const baseUrl = settings.frontendBaseUrl || '';
-  const confirmUrl = baseUrl + '#/status?action=confirm&id=' + encodeURIComponent(applyId) + '&token=' + encodeURIComponent(token);
-  sendEmailSafe_(
-    rowObj.email,
-    '【空間預約確認】請於 24 小時內完成信箱確認（' + applyId + '）',
-    '您好 ' + rowObj.borrowerName + '：\n\n您已提交空間預約申請（案號：' + applyId + '）。\n' +
-    '空間：' + room.name + '\n日期：' + rowObj.date + ' ' + rowObj.startHour + ':00-' + rowObj.endHour + ':00\n' +
-    '請於 24 小時內點擊以下連結完成確認，確認後方會進入審核：\n' + confirmUrl
-  );
-
-  return { applyId: applyId, keyRequired: keyRequired, expiresAt: expiresAt };
+  return { applyId: applyId, keyRequired: keyRequired, status: 'PENDING' };
 }
 
 function confirmApply_(payload) {
@@ -297,42 +291,74 @@ function queryStatus_(payload) {
 
 function findApplies_(payload) {
   const email = String(payload.email || '').trim().toLowerCase();
-  const matches = getSheetRows_('Bookings').filter(function (b) {
-    return String(b.email).toLowerCase() === email && b.applyId;
+  if (!email) {
+    throw createError_('VALIDATION_ERROR', '請輸入查詢信箱。');
+  }
+
+  const roomNameById = {};
+  getSheetRows_('Rooms').forEach(function (r) {
+    roomNameById[r.roomId] = r.name;
   });
 
-  if (matches.length > 0) {
-    const lines = matches.slice(-10).map(function (m) {
-      return '- ' + m.applyId + ' | ' + formatDateStr_(m.date) + ' ' + m.startHour + ':00-' + m.endHour + ':00 | ' + m.title + ' (' + m.status + ')';
+  const matches = getSheetRows_('Bookings')
+    .filter(function (b) {
+      return String(b.email || '').trim().toLowerCase() === email;
+    })
+    .map(function (b) {
+      return {
+        bookingId: b.bookingId,
+        applyId: b.applyId || b.bookingId,
+        roomId: b.roomId,
+        roomName: roomNameById[b.roomId] || b.roomId,
+        subRooms: b.subRooms ? String(b.subRooms).split(',').map(Number).filter(Boolean) : [],
+        date: formatDateStr_(b.date),
+        startHour: Number(b.startHour),
+        endHour: Number(b.endHour),
+        title: b.title,
+        unit: b.unit,
+        borrowerName: b.borrowerName,
+        status: b.status,
+        keyRequired: toBool_(b.keyRequired),
+        note: b.note,
+        updatedAt: b.updatedAt
+      };
+    })
+    .sort(function (a, b) {
+      return b.date.localeCompare(a.date) || a.startHour - b.startHour;
     });
-    sendEmailSafe_(email, '【空間預約】歷史申請編號查詢結果', '您好：\n\n您近期的空間申請紀錄如下：\n' + lines.join('\n'));
-  }
-  return { sent: true };
+
+  return { list: matches };
 }
 
 function requestCancel_(payload) {
-  const applyId = String(payload.applyId || '').trim();
+  const targetId = String(payload.applyId || payload.bookingId || '').trim();
   const email = String(payload.email || '').trim().toLowerCase();
-  const row = findBookingByApplyId_(applyId);
+  const row = getSheetRows_('Bookings').find(function (b) {
+    return (String(b.applyId) === targetId || String(b.bookingId) === targetId) &&
+      String(b.email || '').trim().toLowerCase() === email;
+  });
 
-  if (!row || String(row.email).toLowerCase() !== email) {
+  if (!row) {
     throw createError_('NOT_FOUND', '查無相符的申請紀錄。');
   }
   if (row.status !== 'PENDING' && row.status !== 'APPROVED') {
-    throw createError_('INVALID_STATE', '目前狀態無法申請取消：' + row.status);
+    throw createError_('INVALID_STATE', '目前狀態無法取消：' + row.status);
   }
 
-  const token = Utilities.getUuid().replace(/-/g, '');
+  if (row.gcalEventId) {
+    deleteGcalEvent_(row.roomId, row.gcalEventId);
+  }
+
   updateRowByPk_('Bookings', 'bookingId', row.bookingId, {
-    confirmToken: hashText_(token),
-    tokenExpiresAt: new Date(Date.now() + TOKEN_TTL_MS).toISOString(),
+    status: 'CANCELLED',
+    confirmToken: '',
+    gcalEventId: '',
     updatedAt: new Date().toISOString()
   });
 
-  const baseUrl = getSettingsMap_().frontendBaseUrl || '';
-  const cancelUrl = baseUrl + '#/status?action=cancel&id=' + encodeURIComponent(applyId) + '&token=' + encodeURIComponent(token);
-  sendEmailSafe_(email, '【空間預約取消確認】案號 ' + applyId, '請點擊以下連結確認取消預約：\n' + cancelUrl);
-  return { sent: true };
+  bumpRevAndClearCache_();
+  writeAudit_('PUBLIC', 'CANCEL', row.applyId || row.bookingId, { bookingId: row.bookingId }, '');
+  return { cancelled: true, applyId: row.applyId || row.bookingId, bookingId: row.bookingId };
 }
 
 function confirmCancel_(payload) {
@@ -954,11 +980,16 @@ function withLock_(fn) {
   }
 }
 
+function findActiveStaffByEmail_(email) {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return null;
+  return getSheetRows_('Staff').find(function (s) {
+    return toBool_(s.isActive) && String(s.email || '').trim().toLowerCase() === target;
+  }) || null;
+}
+
 function sendEmailSafe_(to, subject, body) {
-  if (!to || to.indexOf('@') === -1) return;
-  try {
-    GmailApp.sendEmail(to, subject, body);
-  } catch (ignore) {}
+  // 已依需求移除系統寄信功能
 }
 
 function jsonOut_(obj) {

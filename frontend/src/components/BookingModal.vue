@@ -8,9 +8,9 @@
       </div>
 
       <div v-if="doneResult" class="done-box">
-        <div class="badge ok">✅ 預約申請已成功建立（待信箱確認）</div>
+        <div class="badge ok">✅ 預約申請已成功送出（待審核）</div>
         <div class="apply-id">{{ doneResult.applyId }}</div>
-        <p>請於 <strong>24 小時內</strong> 至您的信箱點擊確認連結，確認後方會進入審核並鎖定時段。</p>
+        <p>申請單已送出並進入審核，表單資料已自動清除。您可至「進度查詢」輸入信箱查看所有預借教室狀態。</p>
         <div v-if="doneResult.keyRequired" class="key-alert">
           ⚠ 非上班時段提醒：本時段需提前向承辦單位領取鑰匙。
         </div>
@@ -110,8 +110,8 @@
             <input v-model="form.empId" type="text" class="input" />
           </div>
           <div class="fld">
-            <label>聯絡信箱 *</label>
-            <input v-model="form.email" type="email" class="input" required placeholder="name@example.com" />
+            <label>內部人員信箱 *</label>
+            <input v-model="form.email" type="email" class="input" required placeholder="例：e1001@example.com" />
           </div>
           <div class="fld">
             <label>聯絡電話 / 分機</label>
@@ -127,9 +127,9 @@
         <div v-if="errorMsg" class="err-box">{{ errorMsg }}</div>
 
         <div class="modal-actions">
-          <button type="button" class="btn secondary" @click="$emit('close')">取消</button>
+          <button type="button" class="btn secondary" :disabled="submitting" @click="$emit('close')">取消</button>
           <button type="submit" class="btn" :disabled="submitting || isTooSoon || hasRoomConflict">
-            {{ submitting ? '送出中...' : '送出申請（寄發確認信）' }}
+            {{ submitting ? '送出中...' : '送出申請' }}
           </button>
         </div>
       </form>
@@ -266,6 +266,18 @@ function toggleSub(id) {
   else form.subRooms.splice(idx, 1)
 }
 
+function resetForm() {
+  form.title = ''
+  form.unit = ''
+  form.borrowerName = ''
+  form.empId = ''
+  form.email = ''
+  form.phone = ''
+  form.note = ''
+  form.subRooms = []
+  localStorage.removeItem('ss_apply_profile')
+}
+
 async function submit() {
   errorMsg.value = ''
   if (selectedRoom.value?.hasSubRooms && form.subRooms.length === 0) {
@@ -274,15 +286,9 @@ async function submit() {
   }
   submitting.value = true
   try {
-    localStorage.setItem('ss_apply_profile', JSON.stringify({
-      unit: form.unit,
-      borrowerName: form.borrowerName,
-      empId: form.empId,
-      email: form.email,
-      phone: form.phone
-    }))
     const res = await gasPost('submitApply', { ...form })
     doneResult.value = res
+    resetForm()
     emit('submitted')
   } catch (err) {
     errorMsg.value = err.message || '送出失敗'
