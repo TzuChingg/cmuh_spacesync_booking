@@ -1,4 +1,4 @@
-name: Deploy Frontend to GitHub Pages
+name: Sync GAS & Deploy Frontend to GitHub Pages
 
 on:
   push:
@@ -15,11 +15,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy-gas:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Push & Deploy Google Apps Script
+        env:
+          CLASP_JSON: ${{ secrets.CLASP_CLASPRC_JSON }}
+          GAS_DEPLOYMENT_ID: ${{ vars.GAS_DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$CLASP_JSON" ]; then
+            echo "::notice::尚未設定 CLASP_CLASPRC_JSON Secret，略過 GAS 自動同步。"
+            exit 0
+          fi
+
+          printf '%s' "$CLASP_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+
+          cd gas
+          npx --yes @google/clasp@2.4.2 push --force
+
+          if [ -n "$GAS_DEPLOYMENT_ID" ]; then
+            npx --yes @google/clasp@2.4.2 deploy -i "$GAS_DEPLOYMENT_ID" -d "CI ${GITHUB_SHA::7}"
+          else
+            npx --yes @google/clasp@2.4.2 deploy -d "CI ${GITHUB_SHA::7}"
+          fi
+
+  build:
+    needs: deploy-gas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -35,6 +72,7 @@ jobs:
         run: npm --prefix frontend run build
         env:
           VITE_GAS_API_URL: ${{ vars.VITE_GAS_API_URL }}
+          VITE_APP_VERSION: ${{ github.sha }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

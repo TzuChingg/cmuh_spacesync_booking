@@ -89,11 +89,13 @@ function routePostAction_(action, payload, token) {
     case 'listPendingApplies': return listPendingApplies_();
     case 'approveApply': return withLock_(function () { return approveApply_(payload, session); });
     case 'rejectApply': return withLock_(function () { return rejectApply_(payload, session); });
+    case 'rejectExpiredApplies': return withLock_(function () { return rejectExpiredApplies_(payload, session); });
     case 'checkImportConflicts': return checkImportConflicts_(payload);
     case 'commitImport': return withLock_(function () { return commitImport_(payload, session); });
     case 'syncCalendar': return withLock_(function () { return syncCalendar_(payload, session); });
     case 'checkCalendarChanges': return checkCalendarChanges_(payload);
     case 'manageClosedPeriods': return withLock_(function () { return manageClosedPeriods_(payload, session); });
+    case 'updateSystemSettings': return withLock_(function () { return updateSystemSettings_(payload, session); });
   }
 
   // 需 superadmin 權限
@@ -131,8 +133,24 @@ function getPublicData_() {
     .filter(function (r) { return toBool_(r.isActive); })
     .sort(function (a, b) { return Number(a.sortOrder) - Number(b.sortOrder); });
 
-  const holidays = getSheetRows_('Holidays');
-  const closedPeriods = getSheetRows_('ClosedPeriods');
+  const holidays = getSheetRows_('Holidays').map(function (h) {
+    return {
+      date: formatDateStr_(h.date),
+      name: h.name,
+      isHoliday: toBool_(h.isHoliday)
+    };
+  });
+  const closedPeriods = getSheetRows_('ClosedPeriods').map(function (c) {
+    return {
+      closedId: c.closedId,
+      roomId: c.roomId,
+      startDate: formatDateStr_(c.startDate),
+      endDate: formatDateStr_(c.endDate),
+      startHour: Number(c.startHour),
+      endHour: Number(c.endHour),
+      reason: c.reason
+    };
+  });
 
   // 僅回傳公開必要欄位，嚴格過濾信箱、電話、員工編號與 Token
   const bookings = getSheetRows_('Bookings')
@@ -148,6 +166,7 @@ function getPublicData_() {
         title: b.title,
         unit: b.unit,
         borrowerName: b.borrowerName,
+        phone: String(b.phone || ''),
         status: b.status,
         keyRequired: toBool_(b.keyRequired),
         isUnused: toBool_(b.isUnused)
@@ -158,7 +177,8 @@ function getPublicData_() {
     rev: settings.rev || String(Date.now()),
     orgName: settings.orgName || '某教學單位',
     openMonthsCount: Number(settings.openMonthsCount || 3),
-    minLeadWorkdays: Number(settings.minLeadWorkdays || 3),
+    minLeadWorkdays: settings.minLeadWorkdays !== undefined && settings.minLeadWorkdays !== '' ? Number(settings.minLeadWorkdays) : 0,
+    contactExt: String(settings.contactExt || ''),
     rooms: rooms,
     bookings: bookings,
     holidays: holidays,
@@ -186,6 +206,9 @@ function bumpRevAndClearCache_() {
 
 function submitApply_(payload) {
   validateBookingInput_(payload);
+  if (!String(payload.empId || '').trim() || !String(payload.phone || '').trim()) {
+    throw createError_('VALIDATION_ERROR', '缺少必填欄位（員工編號／員代或聯絡分機）。');
+  }
 
   const staff = findActiveStaffByEmpId_(payload.empId);
   if (!staff) {
@@ -193,9 +216,13 @@ function submitApply_(payload) {
   }
 
   const settings = getSettingsMap_();
-  const minLead = Number(settings.minLeadWorkdays || 3);
-  if (!checkLeadWorkdays_(payload.date, minLead)) {
-    throw createError_('LEAD_TIME_ERROR', '線上申請須於借用日前至少 ' + minLead + ' 個上班日提出。');
+  const minLead = settings.minLeadWorkdays !== undefined && settings.minLeadWorkdays !== '' ? Number(settings.minLeadWorkdays) : 0;
+  const todayStr = formatDateStr_(new Date());
+  if (payload.date < todayStr) {
+    throw createError_('LEAD_TIME_ERROR', '不可申請已過去的日期。');
+  }
+  if (minLead > 0 && !checkLeadWorkdays_(payload.date, minLead)) {
+    throw createError_('LEAD_TIME_ERROR', '線上申請須於借用日前至少 ' + minLead + ' 天提出。');
   }
 
   const room = findRoomById_(payload.roomId);
@@ -323,6 +350,7 @@ function findApplies_(payload) {
         title: b.title,
         unit: b.unit,
         borrowerName: b.borrowerName,
+        phone: String(b.phone || ''),
         status: b.status,
         keyRequired: toBool_(b.keyRequired),
         note: b.note,
@@ -351,7 +379,10 @@ function requestCancel_(payload) {
   if (!row) {
     throw createError_('NOT_FOUND', '查無相符的申請紀錄。');
   }
-  if (row.status !== 'PENDING' && row.status !== 'APPROVED') {
+  if (row.status === 'PENDING') {
+    throw createError_('INVALID_STATE', '審核中之申請不可自行取消，請待審核完成或聯繫管理單位。');
+  }
+  if (row.status !== 'APPROVED') {
     throw createError_('INVALID_STATE', '目前狀態無法取消：' + row.status);
   }
 
@@ -454,7 +485,11 @@ function setPassword_(payload) {
 }
 
 function listPendingApplies_() {
-  return getSheetRows_('Bookings').filter(function (b) { return b.status === 'PENDING'; });
+  return getSheetRows_('Bookings')
+    .filter(function (b) { return b.status === 'PENDING'; })
+    .map(function (b) {
+      return Object.assign({}, b, { date: formatDateStr_(b.date) });
+    });
 }
 
 function approveApply_(payload, session) {
@@ -499,12 +534,47 @@ function rejectApply_(payload, session) {
   return { applyId: row.applyId, status: 'REJECTED' };
 }
 
+function rejectExpiredApplies_(payload, session) {
+  const now = new Date();
+  const todayStr = formatDateStr_(now);
+  const curHour = Number(Utilities.formatDate(now, 'Asia/Taipei', 'HH'));
+  const nowIso = now.toISOString();
+  const reason = '預約時段已過期，系統自動駁回';
+
+  const expiredRows = getSheetRows_('Bookings').filter(function (b) {
+    if (b.status !== 'PENDING') return false;
+    const ds = formatDateStr_(b.date);
+    if (!ds) return false;
+    return ds < todayStr || (ds === todayStr && Number(b.endHour) <= curHour);
+  });
+
+  const rejectedIds = [];
+  expiredRows.forEach(function (row) {
+    updateRowByPk_('Bookings', 'bookingId', row.bookingId, {
+      status: 'REJECTED',
+      note: (row.note ? row.note + ' | ' : '') + '駁回原因：' + reason,
+      updatedAt: nowIso
+    });
+    rejectedIds.push(row.applyId || row.bookingId);
+  });
+
+  if (rejectedIds.length > 0) {
+    bumpRevAndClearCache_();
+    writeAudit_(session.empId, 'REJECT_EXPIRED', 'BATCH', { count: rejectedIds.length, applyIds: rejectedIds }, '');
+  }
+
+  return { rejectedCount: rejectedIds.length, applyIds: rejectedIds };
+}
+
 // ============================================================================
 // 5. 排程維護、批次匯入、統計報表與 Google Calendar 同步
 // ============================================================================
 
 function saveBooking_(payload, session) {
   validateBookingInput_(payload);
+  if (!String(payload.borrowerName || '').trim()) {
+    throw createError_('VALIDATION_ERROR', '缺少必填欄位（借用人）。');
+  }
   assertNoConflict_(payload.roomId, payload.subRooms || [], payload.date, payload.startHour, payload.endHour, payload.bookingId || null);
 
   const now = new Date().toISOString();
@@ -566,6 +636,9 @@ function saveBatchBookings_(payload, session) {
   const items = payload.items || [];
   items.forEach(function (item) {
     validateBookingInput_(item);
+    if (!String(item.borrowerName || '').trim()) {
+      throw createError_('VALIDATION_ERROR', '缺少必填欄位（借用人）。');
+    }
     assertNoConflict_(item.roomId, item.subRooms || [], item.date, item.startHour, item.endHour, null);
   });
   const createdIds = items.map(function (item) {
@@ -712,6 +785,21 @@ function manageClosedPeriods_(payload, session) {
   throw createError_('INVALID_OP', '不支援的操作類型');
 }
 
+function updateSystemSettings_(payload, session) {
+  const minLead = Number(payload.minLeadWorkdays);
+  if (isNaN(minLead) || minLead < 0 || !Number.isInteger(minLead) || minLead > 30) {
+    throw createError_('VALIDATION_ERROR', '提前工作天數須為 0 至 30 之間的整數。');
+  }
+  const contactExt = String(payload.contactExt || '').trim();
+
+  upsertSetting_('minLeadWorkdays', String(minLead));
+  upsertSetting_('contactExt', contactExt);
+  bumpRevAndClearCache_();
+  writeAudit_(session.empId, 'UPDATE_SETTINGS', 'Settings', { minLeadWorkdays: minLead, contactExt: contactExt }, '');
+
+  return { minLeadWorkdays: minLead, contactExt: contactExt };
+}
+
 function manageStaff_(payload, session) {
   if (payload.op === 'list') {
     return getSheetRows_('Staff').map(function (s) {
@@ -777,8 +865,8 @@ function dailyCleanupJob() {
 // ============================================================================
 
 function validateBookingInput_(p) {
-  if (!p.roomId || !p.date || !p.title || !p.unit || !String(p.empId || '').trim() || !String(p.phone || '').trim()) {
-    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱、員工編號／員代、單位或聯絡分機）。');
+  if (!p.roomId || !p.date || !p.title || !p.unit) {
+    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱或單位）。');
   }
   const sh = Number(p.startHour);
   const eh = Number(p.endHour);
@@ -817,26 +905,12 @@ function assertNoConflict_(roomId, subRooms, dateStr, startHour, endHour, exclud
 }
 
 function checkLeadWorkdays_(targetDateStr, minLead) {
-  const holidays = getSheetRows_('Holidays');
-  const holMap = {};
-  holidays.forEach(function (h) { holMap[formatDateStr_(h.date)] = toBool_(h.isHoliday); });
-
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const target = new Date(targetDateStr + 'T00:00:00');
-  if (target <= today) return false;
-
-  let workdays = 0;
-  const cursor = new Date(today.getTime());
-  while (cursor < target) {
-    cursor.setDate(cursor.getDate() + 1);
-    if (cursor >= target) break;
-    const ds = Utilities.formatDate(cursor, 'Asia/Taipei', 'yyyy-MM-dd');
-    const day = cursor.getDay();
-    const isHol = holMap.hasOwnProperty(ds) ? holMap[ds] : (day === 0 || day === 6);
-    if (!isHol) workdays++;
-  }
-  return workdays >= minLead;
+  const minDate = new Date(today.getTime());
+  minDate.setDate(minDate.getDate() + Number(minLead || 0));
+  const minDateStr = Utilities.formatDate(minDate, 'Asia/Taipei', 'yyyy-MM-dd');
+  return String(targetDateStr || '').slice(0, 10) >= minDateStr;
 }
 
 function isKeyRequired_(dateStr, startHour, endHour) {
@@ -1015,7 +1089,8 @@ function lookupStaffProfile_(payload) {
     empId: staff.empId,
     name: staff.name,
     email: staff.email,
-    lastUnit: lastUnit,
+    unit: String(staff.unit || '').trim(),
+    lastUnit: lastUnit || String(staff.unit || '').trim(),
     lastPhone: lastPhone
   };
 }
