@@ -196,7 +196,9 @@ function importLegacyDatabase() {
     SEED_BOOKINGS.forEach(function (seedRow) {
       const idx = rowIdxById[seedRow[0]];
       if (idx !== undefined) {
-        if (existingValues[idx][9] === '匯入資料' || !existingValues[idx][9]) {
+        const curDate = existingValues[idx][4];
+        const hasBadDate = !(curDate instanceof Date) && !/^\d{4}-\d{2}-\d{2}$/.test(String(curDate || '').slice(0, 10));
+        if (existingValues[idx][9] === '匯入資料' || !existingValues[idx][9] || hasBadDate) {
           existingValues[idx] = seedRow;
           updatedCount++;
         }
