@@ -6,13 +6,13 @@
       <h2>{{ t('status.title') }}</h2>
       <p class="muted">{{ t('status.desc') }}</p>
 
-      <form class="query-bar" @submit.prevent="queryByEmail">
+      <form class="query-bar" @submit.prevent="queryByEmpId">
         <input
-          v-model="email"
-          type="email"
+          v-model="empId"
+          type="text"
           class="input email-input"
           required
-          :placeholder="t('status.emailPlaceholder')"
+          :placeholder="t('status.empIdPlaceholder')"
         />
         <button class="btn" type="submit" :disabled="loading">
           {{ t('status.queryBtn') }}
@@ -72,7 +72,7 @@ import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
 
-const email = ref('')
+const empId = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
 const actionMsg = ref('')
@@ -99,12 +99,12 @@ function statusLabel(status) {
   return map[status] || status
 }
 
-async function queryByEmail() {
+async function queryByEmpId() {
   errorMsg.value = ''
   actionMsg.value = ''
   loading.value = true
   try {
-    const res = await gasPost('findApplies', { email: email.value.trim() })
+    const res = await gasPost('findApplies', { empId: empId.value.trim() })
     bookings.value = res.list || []
     queried.value = true
   } catch (err) {
@@ -123,10 +123,10 @@ async function cancelBooking(bk) {
     await gasPost('requestCancel', {
       applyId: bk.applyId || bk.bookingId,
       bookingId: bk.bookingId,
-      email: email.value.trim()
+      empId: empId.value.trim()
     })
     actionMsg.value = t('status.cancelledOk', { id: bk.applyId || bk.bookingId })
-    await queryByEmail()
+    await queryByEmpId()
   } catch (err) {
     errorMsg.value = err.message || '取消失敗'
   } finally {

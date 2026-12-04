@@ -187,9 +187,9 @@ function bumpRevAndClearCache_() {
 function submitApply_(payload) {
   validateBookingInput_(payload);
 
-  const staff = findActiveStaffByEmail_(payload.email);
+  const staff = findActiveStaffByEmpId_(payload.empId);
   if (!staff) {
-    throw createError_('STAFF_EMAIL_REQUIRED', '僅限內部人員申請，查無此內部人員信箱（請確認是否輸入正確）。');
+    throw createError_('STAFF_EMPID_REQUIRED', '僅限內部人員申請，查無此員工編號／員代（請確認是否輸入正確）。');
   }
 
   const settings = getSettingsMap_();
@@ -291,11 +291,14 @@ function queryStatus_(payload) {
 }
 
 function findApplies_(payload) {
+  const empId = String(payload.empId || '').trim().toUpperCase();
   const email = String(payload.email || '').trim().toLowerCase();
-  if (!email) {
-    throw createError_('VALIDATION_ERROR', '請輸入查詢信箱。');
+  const query = empId || String(payload.query || '').trim();
+  if (!query) {
+    throw createError_('VALIDATION_ERROR', '請輸入員工編號／員代。');
   }
 
+  const qLower = query.toLowerCase();
   const roomNameById = {};
   getSheetRows_('Rooms').forEach(function (r) {
     roomNameById[r.roomId] = r.name;
@@ -303,7 +306,9 @@ function findApplies_(payload) {
 
   const matches = getSheetRows_('Bookings')
     .filter(function (b) {
-      return String(b.email || '').trim().toLowerCase() === email;
+      const bEmp = String(b.empId || '').trim().toLowerCase();
+      const bEmail = String(b.email || '').trim().toLowerCase();
+      return (empId && bEmp === qLower) || (email && bEmail === qLower) || bEmp === qLower || bEmail === qLower;
     })
     .map(function (b) {
       return {
@@ -333,10 +338,14 @@ function findApplies_(payload) {
 
 function requestCancel_(payload) {
   const targetId = String(payload.applyId || payload.bookingId || '').trim();
+  const empId = String(payload.empId || '').trim().toLowerCase();
   const email = String(payload.email || '').trim().toLowerCase();
   const row = getSheetRows_('Bookings').find(function (b) {
-    return (String(b.applyId) === targetId || String(b.bookingId) === targetId) &&
-      String(b.email || '').trim().toLowerCase() === email;
+    const idMatch = String(b.applyId) === targetId || String(b.bookingId) === targetId;
+    if (!idMatch) return false;
+    const bEmp = String(b.empId || '').trim().toLowerCase();
+    const bEmail = String(b.email || '').trim().toLowerCase();
+    return (empId && bEmp === empId) || (email && bEmail === email);
   });
 
   if (!row) {
@@ -768,8 +777,8 @@ function dailyCleanupJob() {
 // ============================================================================
 
 function validateBookingInput_(p) {
-  if (!p.roomId || !p.date || !p.title || !p.unit || !String(p.phone || '').trim()) {
-    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱、單位或聯絡分機）。');
+  if (!p.roomId || !p.date || !p.title || !p.unit || !String(p.empId || '').trim() || !String(p.phone || '').trim()) {
+    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱、員工編號／員代、單位或聯絡分機）。');
   }
   const sh = Number(p.startHour);
   const eh = Number(p.endHour);
@@ -982,17 +991,20 @@ function withLock_(fn) {
 }
 
 function lookupStaffProfile_(payload) {
-  const staff = findActiveStaffByEmail_(payload.email);
+  const staff = findActiveStaffByEmpId_(payload.empId);
   if (!staff) {
-    throw createError_('STAFF_EMAIL_REQUIRED', '僅限內部人員申請，查無此內部人員信箱（請確認是否輸入正確）。');
+    throw createError_('STAFF_EMPID_REQUIRED', '僅限內部人員申請，查無此員工編號／員代（請確認是否輸入正確）。');
   }
 
+  const targetEmp = String(staff.empId || '').trim().toLowerCase();
   const targetEmail = String(staff.email || '').trim().toLowerCase();
   const rows = getSheetRows_('Bookings');
   let lastUnit = '';
   let lastPhone = '';
   for (let i = rows.length - 1; i >= 0; i--) {
-    if (String(rows[i].email || '').trim().toLowerCase() === targetEmail) {
+    const rEmp = String(rows[i].empId || '').trim().toLowerCase();
+    const rEmail = String(rows[i].email || '').trim().toLowerCase();
+    if (rEmp === targetEmp || (targetEmail && rEmail === targetEmail)) {
       if (!lastUnit && rows[i].unit) lastUnit = String(rows[i].unit).trim();
       if (!lastPhone && rows[i].phone) lastPhone = String(rows[i].phone).trim();
       if (lastUnit && lastPhone) break;
@@ -1006,6 +1018,14 @@ function lookupStaffProfile_(payload) {
     lastUnit: lastUnit,
     lastPhone: lastPhone
   };
+}
+
+function findActiveStaffByEmpId_(empId) {
+  const target = String(empId || '').trim().toLowerCase();
+  if (!target) return null;
+  return getSheetRows_('Staff').find(function (s) {
+    return toBool_(s.isActive) && String(s.empId || '').trim().toLowerCase() === target;
+  }) || null;
 }
 
 function findActiveStaffByEmail_(email) {

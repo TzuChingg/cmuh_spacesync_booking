@@ -10,7 +10,7 @@
       <div v-if="doneResult" class="done-box">
         <div class="badge ok">✅ 預約申請已成功送出（待審核）</div>
         <div class="apply-id">{{ doneResult.applyId }}</div>
-        <p>申請單已送出並進入審核，表單資料已自動清除。您可至「進度查詢」輸入信箱查看所有預借教室狀態。</p>
+        <p>申請單已送出並進入審核，表單資料已自動清除。您可至「進度查詢」輸入員代查看所有預借教室狀態。</p>
         <div v-if="doneResult.keyRequired" class="key-alert">
           ⚠ 非上班時段提醒：本時段需提前向承辦單位領取鑰匙。
         </div>
@@ -93,13 +93,13 @@
         </div>
 
         <div class="fld" style="margin-bottom: 10px">
-          <label>內部人員信箱 * <span class="lead-hint">(姓名與員編將依信箱自動由系統帶入)</span></label>
+          <label>員工編號 / 員代 * <span class="lead-hint">(姓名將依員代自動由系統帶入)</span></label>
           <div class="email-lookup-row">
-            <input v-model="form.email" type="email" class="input" required placeholder="例：e1001@example.com" />
+            <input v-model="form.empId" type="text" class="input" required placeholder="例：E1001" />
             <button
               type="button"
               class="btn secondary sm"
-              :disabled="lookingUp || !form.email.trim()"
+              :disabled="lookingUp || !form.empId.trim()"
               @click="lookupProfile"
             >
               {{ lookingUp ? '查詢中...' : '帶入上次單位與分機' }}
@@ -190,7 +190,7 @@ const form = reactive({
   subRooms: [...(props.initialSlot.subRooms || [])],
   title: '',
   unit: '',
-  email: '',
+  empId: '',
   phone: '',
   note: ''
 })
@@ -275,12 +275,12 @@ async function lookupProfile() {
   errorMsg.value = ''
   lookupMsg.value = ''
   staffInfo.value = null
-  const targetEmail = form.email.trim()
-  if (!targetEmail) return
+  const targetEmpId = form.empId.trim()
+  if (!targetEmpId) return
 
   lookingUp.value = true
   try {
-    const res = await gasPost('lookupStaffProfile', { email: targetEmail })
+    const res = await gasPost('lookupStaffProfile', { empId: targetEmpId })
     staffInfo.value = res
     if (res.lastUnit) form.unit = res.lastUnit
     if (res.lastPhone) form.phone = res.lastPhone
@@ -288,7 +288,7 @@ async function lookupProfile() {
       ? '已帶入上次填寫的單位與分機'
       : '尚無歷史預約紀錄，請填寫單位與分機'
   } catch (err) {
-    errorMsg.value = err.message || '查無此內部人員信箱'
+    errorMsg.value = err.message || '查無此員工編號／員代'
   } finally {
     lookingUp.value = false
   }
@@ -297,7 +297,7 @@ async function lookupProfile() {
 function resetForm() {
   form.title = ''
   form.unit = ''
-  form.email = ''
+  form.empId = ''
   form.phone = ''
   form.note = ''
   form.subRooms = []
