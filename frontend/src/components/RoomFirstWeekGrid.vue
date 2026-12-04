@@ -262,11 +262,13 @@ function handleEmptyClick(dateStr, hour) {
 .week-table {
   width: 100%;
   min-width: 780px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
 }
 th, td {
-  border: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 5px;
   text-align: center;
   font-size: 12.5px;
@@ -279,10 +281,17 @@ thead th.weekend {
   color: var(--danger);
 }
 .hour-hd {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   width: 72px;
   background: var(--surface-elevated);
   color: var(--accent);
   font-weight: 700;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.25);
+}
+thead th.hour-hd {
+  z-index: 3;
 }
 .week-cell {
   height: 34px;

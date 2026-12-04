@@ -12,23 +12,53 @@
           <router-link to="/status" class="nav-link" active-class="active">{{ t('app.navStatus') }}</router-link>
           <router-link v-if="isScheduler" to="/admin" class="nav-link" active-class="active">{{ t('app.navAdmin') }}</router-link>
         </template>
-        <button class="btn secondary sm" @click="cycleTheme" :title="themeLabel">
+        <button class="btn secondary sm desktop-only-control" @click="cycleTheme" :title="themeLabel">
           {{ themeIcon }} {{ themeLabel }}
         </button>
-        <button class="btn secondary sm" @click="toggleLocale">
+        <button class="btn secondary sm desktop-only-control" @click="toggleLocale">
           🌐 {{ t('app.langLabel') }}
         </button>
-        <div class="fs-controls" :aria-label="t('app.fontScaleLabel')">
+        <div class="fs-controls desktop-only-control" :aria-label="t('app.fontScaleLabel')">
           <button class="btn secondary sm" @click="adjustFont(-0.1)">A-</button>
           <span class="fs-label">{{ Math.round(fontScale * 100) }}%</span>
           <button class="btn secondary sm" @click="adjustFont(0.1)">A+</button>
         </div>
+
+        <!-- 手機版：⚙️ 顯示設定下拉選單 -->
+        <div ref="displayMenuRef" class="user-menu-wrap mobile-only-control">
+          <button
+            type="button"
+            class="btn secondary sm"
+            :aria-expanded="displayMenuOpen"
+            @click="displayMenuOpen = !displayMenuOpen; userMenuOpen = false"
+          >
+            ⚙️ {{ t('app.displaySettings') }} ▾
+          </button>
+          <div v-if="displayMenuOpen" class="user-dropdown">
+            <button type="button" class="ud-item" @click="cycleTheme">
+              {{ themeIcon }} {{ themeLabel }}
+            </button>
+            <button type="button" class="ud-item" @click="toggleLocale">
+              🌐 {{ t('app.langLabel') }}
+            </button>
+            <div class="ud-divider"></div>
+            <div class="ud-font-row">
+              <span class="ud-emp">{{ t('app.fontScaleLabel') }}</span>
+              <div class="fs-controls">
+                <button type="button" class="btn secondary sm" @click="adjustFont(-0.1)">A-</button>
+                <span class="fs-label">{{ Math.round(fontScale * 100) }}%</span>
+                <button type="button" class="btn secondary sm" @click="adjustFont(0.1)">A+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-if="isLoggedIn" ref="userMenuRef" class="user-menu-wrap">
           <button
             type="button"
             class="user-avatar-btn"
             :aria-expanded="userMenuOpen"
-            @click="userMenuOpen = !userMenuOpen"
+            @click="userMenuOpen = !userMenuOpen; displayMenuOpen = false"
           >
             <span class="avatar-circle">{{ avatarInitial }}</span>
             <span class="greeting-text">{{ t('app.greeting', { name: user?.name || user?.empId || '' }) }}</span>
@@ -107,6 +137,8 @@ const loginError = ref('')
 const loggingIn = ref(false)
 const userMenuOpen = ref(false)
 const userMenuRef = ref(null)
+const displayMenuOpen = ref(false)
+const displayMenuRef = ref(null)
 
 const avatarInitial = computed(() => {
   const n = String(user.value?.name || user.value?.empId || '?').trim()
@@ -131,6 +163,9 @@ function goProfile(tabName) {
 function handleDocClick(e) {
   if (userMenuOpen.value && userMenuRef.value && !userMenuRef.value.contains(e.target)) {
     userMenuOpen.value = false
+  }
+  if (displayMenuOpen.value && displayMenuRef.value && !displayMenuRef.value.contains(e.target)) {
+    displayMenuOpen.value = false
   }
 }
 
@@ -389,5 +424,46 @@ function adjustFont(delta) {
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 13px;
+}
+.mobile-only-control {
+  display: none;
+}
+.ud-font-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+}
+@media (max-width: 768px) {
+  .desktop-only-control {
+    display: none;
+  }
+  .mobile-only-control {
+    display: block;
+  }
+  .topbar {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  .brand-title {
+    font-size: 17px;
+  }
+  .nav-group {
+    width: 100%;
+    gap: 6px;
+  }
+  .nav-link {
+    padding: 5px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .greeting-text {
+    display: none;
+  }
 }
 </style>

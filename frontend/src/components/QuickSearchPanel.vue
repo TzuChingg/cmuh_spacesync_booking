@@ -2,9 +2,9 @@
   <section class="card qs-panel">
     <div class="qs-row">
       <label class="qs-label">{{ t('quickSearch.dateRange') }}</label>
-      <input v-model="startDate" type="date" class="input sm-w" :min="earliestDate" />
-      <span>～</span>
-      <input v-model="endDate" type="date" class="input sm-w" :min="startDate || earliestDate" />
+      <input v-model="startDate" type="date" class="input sm-w" :min="effectiveMinDate" />
+      <span class="qs-tilde">～</span>
+      <input v-model="endDate" type="date" class="input sm-w" :min="startDate || effectiveMinDate" />
       <label class="qs-label">{{ t('quickSearch.period') }}</label>
       <select v-model="periodPreset" class="select sm-w">
         <option value="morning">{{ t('quickSearch.morning') }}</option>
@@ -67,10 +67,13 @@ const props = defineProps({
 
 defineEmits(['select-slot'])
 
-const startDate = ref(props.earliestDate)
-const endDate = ref(addDaysLocal(props.earliestDate, 4))
+const { isScheduler: isStaffMode } = useAuth()
+const effectiveMinDate = computed(() => (isStaffMode.value ? getTodayStr() : props.earliestDate))
 
-watch(() => props.earliestDate, (minDate) => {
+const startDate = ref(effectiveMinDate.value)
+const endDate = ref(addDaysLocal(effectiveMinDate.value, 4))
+
+watch(effectiveMinDate, (minDate) => {
   if (startDate.value < minDate) startDate.value = minDate
   if (endDate.value < startDate.value) endDate.value = addDaysLocal(startDate.value, 4)
 })
@@ -112,8 +115,6 @@ function getOpenSubRooms(room) {
     return []
   }
 }
-
-const { isScheduler: isStaffMode } = useAuth()
 
 const availableResults = computed(() => {
   const res = []
@@ -222,5 +223,34 @@ function pad2(n) {
 .muted, .empty-msg {
   color: var(--ink-soft);
   font-size: 13px;
+}
+@media (max-width: 768px) {
+  .qs-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .qs-tilde {
+    display: none;
+  }
+  .sm-w, .kw-input {
+    width: 100%;
+    min-width: 0;
+  }
+  .day-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .rooms-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .rooms-col .btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+  }
 }
 </style>

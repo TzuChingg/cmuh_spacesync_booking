@@ -48,9 +48,6 @@
         >
           {{ t('home.quickSearch') }}
         </button>
-        <router-link to="/booking-modes" class="btn sm ghost" style="text-decoration: none">
-          {{ t('home.modeGuide') }}
-        </router-link>
       </div>
 
       <div class="right-actions">

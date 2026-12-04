@@ -1132,6 +1132,30 @@ async function syncCalendar() {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+@media (max-width: 768px) {
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  .admin-tabs .btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .admin-hour-strip {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .ah-cell {
+    min-height: 44px;
+  }
+  .inline-form .sm-w,
+  .inline-form .md-w,
+  .inline-form .xs-w {
+    width: 100%;
+    min-width: 0;
+  }
+}
 .filter-row {
   margin-bottom: 10px;
 }

@@ -168,30 +168,43 @@
 
     <!-- 手機版：支援單日 / 連續 3 天卡片流 -->
     <div class="mobile-cards">
+      <div class="m-filter-bar">
+        <button
+          type="button"
+          class="chip sm-chip"
+          :class="{ active: !mobileOnlyAvailable }"
+          @click="mobileOnlyAvailable = false"
+        >
+          {{ t('timeline.filterAll') }}
+        </button>
+        <button
+          type="button"
+          class="chip sm-chip"
+          :class="{ active: mobileOnlyAvailable }"
+          @click="mobileOnlyAvailable = true"
+        >
+          {{ t('timeline.filterAvailable') }}
+        </button>
+      </div>
+
       <div v-for="dInfo in visibleDays" :key="'m-' + dInfo.date" class="m-day-group">
         <div class="m-day-banner" :class="{ 'is-hol': dInfo.isHoliday || dInfo.isWeekend }">
           {{ dInfo.date }}{{ t('timeline.weekdayWrap', { wd: dInfo.wdLabel }) }}
           <span v-if="dInfo.holName">{{ dInfo.holName }}</span>
         </div>
-        <div v-for="room in rooms" :key="dInfo.date + '-m-' + room.roomId" class="m-card">
+        <div v-for="room in mobileFilteredRooms(dInfo.date)" :key="dInfo.date + '-m-' + room.roomId" class="m-card">
           <div class="m-card-head">
-            <span>{{ room.name }}</span>
-            <button
-              v-if="isStaffMode || room.allowOnline"
-              class="btn sm"
-              :disabled="isLeadLocked(dInfo.date) || isRoomFullDayClosed(room.roomId, dInfo.date)"
-              :title="isLeadLocked(dInfo.date) ? t('timeline.leadTooltip', { days: minLeadWorkdays }) : (isRoomFullDayClosed(room.roomId, dInfo.date) ? t('timeline.closedDefault') : '')"
-              @click="$emit('select-slot', { roomId: room.roomId, date: dInfo.date, startHour: 9, endHour: 11, subRooms: [] })"
-            >
-              {{ isRoomFullDayClosed(room.roomId, dInfo.date) ? t('timeline.closedMini') : t('timeline.applyBtn') }}
-            </button>
+            <span class="m-room-title">{{ room.name }}</span>
+            <span class="badge" :class="mobileRoomStatus(room, dInfo.date).cls">
+              {{ mobileRoomStatus(room, dInfo.date).text }}
+            </span>
           </div>
           <div v-if="bookingsForRoom(dInfo.date, room.roomId).length === 0" class="m-empty">{{ t('timeline.mobileEmpty') }}</div>
           <div
             v-for="bk in bookingsForRoom(dInfo.date, room.roomId)"
             :key="bk.bookingId"
             class="m-item"
-            :class="{ 'pending-stripe': bk.status === 'PENDING' }"
+            :class="{ 'pending-stripe': bk.status === 'PENDING', 'm-item-mine': myBookingIds.has(bk.bookingId) }"
             @click="$emit('view-booking', bk)"
           >
             <div class="m-time">
@@ -205,6 +218,15 @@
               <span v-if="bk.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
             </div>
             <div class="m-meta">{{ bk.unit }} · {{ bk.borrowerName }}</div>
+          </div>
+          <div v-if="mobileRoomStatus(room, dInfo.date).canApply" class="m-card-foot">
+            <button
+              type="button"
+              class="btn sm m-apply-btn"
+              @click="$emit('select-slot', { roomId: room.roomId, date: dInfo.date, startHour: 9, endHour: 11, subRooms: [] })"
+            >
+              {{ t('timeline.mobileApplyNow') }}
+            </button>
           </div>
         </div>
       </div>
@@ -268,6 +290,47 @@ const daySpan = ref(1)
 const stripStartDate = ref(props.selectedDate >= todayStr ? props.selectedDate : todayStr)
 const expandedRooms = reactive({})
 const dragState = ref(null)
+const mobileOnlyAvailable = ref(false)
+
+function isHourBookableForRoom(room, dateStr, hour) {
+  if (closedReasonAt(room.roomId, dateStr, hour)) return false
+  const hits = bookingsForRoom(dateStr, room.roomId, null).filter((b) => b.startHour <= hour && b.endHour > hour)
+  if (hits.length === 0) return true
+  if (!room.hasSubRooms) return false
+  const subs = parseSubRooms(room)
+  const targetSubs = isStaffMode.value ? subs : subs.filter((s) => s.open)
+  if (targetSubs.length === 0) return false
+  const occSet = new Set()
+  let hasWholeRoom = false
+  hits.forEach((b) => {
+    if (!b.subRooms || b.subRooms.length === 0) hasWholeRoom = true
+    else b.subRooms.forEach((id) => occSet.add(id))
+  })
+  if (hasWholeRoom) return false
+  return targetSubs.some((s) => !occSet.has(s.id))
+}
+
+function mobileRoomStatus(room, dateStr) {
+  if (isLeadLocked(dateStr)) {
+    return { cls: 'warn', text: t('timeline.badgeLeadLocked', { days: props.minLeadWorkdays }), canApply: false }
+  }
+  if (isRoomFullDayClosed(room.roomId, dateStr)) {
+    return { cls: 'danger', text: t('timeline.badgeClosed'), canApply: false }
+  }
+  if (!(isStaffMode.value || room.allowOnline)) {
+    return { cls: 'offline-badge', text: t('timeline.badgeOffline'), canApply: false }
+  }
+  const hasFreeHour = hours.some((h) => isHourBookableForRoom(room, dateStr, h))
+  if (!hasFreeHour) {
+    return { cls: 'danger', text: t('timeline.badgeFull'), canApply: false }
+  }
+  return { cls: 'ok', text: t('timeline.badgeAvailable'), canApply: true }
+}
+
+function mobileFilteredRooms(dateStr) {
+  if (!mobileOnlyAvailable.value) return props.rooms
+  return props.rooms.filter((r) => mobileRoomStatus(r, dateStr).canApply)
+}
 
 watch(() => props.selectedDate, (val) => {
   if (val < todayStr) {
@@ -748,6 +811,38 @@ thead .sticky-col {
   .m-meta {
     font-size: 12px;
     color: var(--ink-soft);
+  }
+  .m-filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .sm-chip {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .m-room-title {
+    font-size: 14px;
+  }
+  .offline-badge {
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .m-item-mine {
+    border-left: 4px solid var(--my-line);
+  }
+  .m-card-foot {
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .m-apply-btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
   }
 }
 </style>

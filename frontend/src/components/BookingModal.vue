@@ -1,28 +1,36 @@
 <template>
-  <div class="modal-backdrop" @click.self="onBackdropClick">
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    style="background: rgba(0, 0, 0, 0.65); z-index: 1050;"
+    @click.self="onBackdropClick"
+  >
     <LoadingSpinner v-if="submitting" modal :text="t('booking.submittingModal')" />
-    <div class="modal-panel">
-      <div class="modal-head">
-        <div>
-          <span v-if="isStaffMode" class="badge ok" style="margin-bottom: 6px; display: inline-block;">
-            {{ t('booking.adminDirectBadge') }}
-          </span>
-          <h2>{{ t('booking.modalTitle') }}</h2>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content booking-bs-modal">
+        <div class="modal-head">
+          <div>
+            <span v-if="isStaffMode" class="badge ok" style="margin-bottom: 6px; display: inline-block;">
+              {{ t('booking.adminDirectBadge') }}
+            </span>
+            <h2>{{ t('booking.modalTitle') }}</h2>
+          </div>
+          <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
         </div>
-        <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
-      </div>
 
-      <div v-if="doneResult" class="done-box">
-        <div class="badge ok">{{ doneResult.isDirect ? t('booking.doneBadgeDirect') : t('booking.doneBadge') }}</div>
-        <div class="apply-id">{{ doneResult.applyId }}</div>
-        <p>{{ doneResult.isDirect ? t('booking.doneDescDirect') : t('booking.doneDesc') }}</p>
-        <div v-if="doneResult.keyRequired" class="key-alert">
-          {{ t('booking.keyAlertDone') }}
+        <div v-if="doneResult" class="done-box">
+          <div class="badge ok">{{ doneResult.isDirect ? t('booking.doneBadgeDirect') : t('booking.doneBadge') }}</div>
+          <div class="apply-id">{{ doneResult.applyId }}</div>
+          <p>{{ doneResult.isDirect ? t('booking.doneDescDirect') : t('booking.doneDesc') }}</p>
+          <div v-if="doneResult.keyRequired" class="key-alert">
+            {{ t('booking.keyAlertDone') }}
+          </div>
+          <button class="btn" style="margin-top: 14px" @click="$emit('close')">{{ t('booking.doneClose') }}</button>
         </div>
-        <button class="btn" style="margin-top: 14px" @click="$emit('close')">{{ t('booking.doneClose') }}</button>
-      </div>
 
-      <form v-else @submit.prevent="submit">
+        <form v-else class="booking-form-wrap" @submit.prevent="submit">
         <div class="form-grid">
           <div class="fld">
             <label>{{ t('booking.space') }}</label>
@@ -163,13 +171,14 @@
 
         <div v-if="errorMsg" class="err-box">{{ errorMsg }}</div>
 
-        <div class="modal-actions">
+        <div class="modal-actions sticky-bottom">
           <button type="button" class="btn secondary" :disabled="submitting" @click="$emit('close')">{{ t('common.cancel') }}</button>
           <button type="submit" class="btn" :disabled="submitting || isTooSoon || Boolean(closedConflict) || hasRoomConflict || (showKeyAlert && !keyConfirmed)">
             {{ submitting ? t('booking.submitting') : t('booking.submit') }}
           </button>
         </div>
       </form>
+      </div>
     </div>
   </div>
 </template>
@@ -587,6 +596,35 @@ async function submit() {
 @media (max-width: 600px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+.booking-bs-modal {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.preset-row .btn,
+.sub-grid .chip {
+  min-height: 40px;
+}
+@media (max-width: 768px) {
+  .booking-bs-modal {
+    padding: 14px 14px 0;
+  }
+  .modal-actions.sticky-bottom {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 12px 0;
+    margin-top: 12px;
+    z-index: 5;
+  }
+  .modal-actions.sticky-bottom .btn {
+    flex: 1;
+    min-height: 42px;
   }
 }
 </style>
