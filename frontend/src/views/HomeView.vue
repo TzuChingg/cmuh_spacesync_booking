@@ -1,6 +1,6 @@
 <template>
   <div>
-    <LoadingSpinner v-if="loading" overlay />
+    <LoadingSpinner v-if="loading" modal />
 
     <!-- API 狀態與動作列 -->
     <div v-if="apiError" class="banner warn-banner">
@@ -143,8 +143,10 @@ const publicData = reactive({
 
 let pollTimer = null
 
-async function loadData() {
-  loading.value = true
+async function loadData(silent = false) {
+  if (!silent) {
+    loading.value = true
+  }
   apiError.value = ''
   try {
     const data = await gasGet('getPublicData')
@@ -155,7 +157,9 @@ async function loadData() {
       useDemoData()
     }
   } finally {
-    loading.value = false
+    if (!silent) {
+      loading.value = false
+    }
   }
 }
 
@@ -173,7 +177,7 @@ onMounted(() => {
     try {
       const info = await gasGet('getRev')
       if (info.rev && info.rev !== publicData.rev && publicData.rev !== 'DEMO') {
-        loadData()
+        loadData(true)
       }
     } catch {
       // 忽略背景輪詢失敗
