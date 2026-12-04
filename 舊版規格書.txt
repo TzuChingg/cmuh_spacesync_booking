@@ -1,0 +1,188 @@
+================================================================================
+【專案任務背景與新系統重構規範（貼給 AI 協作的 Context）】
+================================================================================
+我正在製作系統分析與設計課程的期末報告，題目定為：
+《基於混合式無伺服器架構與雲端文件資料庫之智慧空間預約管理系統》
+
+1. 任務目標：
+   本專案為「系統再造（System Redesign）」，旨在解決任職單位現行 Google Apps Script 空間借用系統的架構與介面痛點，重新設計並實作一套現代化的空間預約系統。
+
+2. 新系統技術堆疊（四層式混合架構）：
+   - 展示層（前端）：GitHub Pages 託管 + Vue 3（SPA，採用 createWebHashHistory 路由）。
+   - 視覺規範：高對比深色主題（純黑背景搭配 #FFCC71 強調按鈕），支援響應式設計。
+   - 業務邏輯與生態整合層：Google Apps Script（處理 LockService 併發鎖定、Google Calendar 自動同步、Gmail 通知，並透過 text/plain 解決 CORS 問題）。
+   - 資料存取橋接層：Vercel / Render 託管的極簡 Node.js (Express + Mongoose) REST API（驗證 X-API-KEY）。
+   - 資料持久層：MongoDB Atlas（免費 M0 雲端叢集，使用複合索引加速時間區間查詢）。
+
+3. 核心重構方向（解決舊系統痛點）：
+   - 解決「3 個 Y 軸」UI 混亂：捨棄舊系統將日期、星期、教室垂直堆疊的巨型表格，改為「單日全教室時間軸（Date-First）」與「單一教室週曆視圖（Room-First）」雙模式降維切換。
+   - 正規化資料模型：捨棄舊系統陣列索引硬編碼，改用 MongoDB Collections 動態儲存空間與 ISO 8601 時間戳記。
+   - 功能聚焦（MVP 範圍）：僅保留「空間預約核心業務、模擬診間子空間多選、審核狀態機、非上班時段鑰匙提醒」，剔除舊系統過度膨脹的器材借用、門禁與客服模組。
+   - 去識別化規範：在撰寫報告與新系統程式碼時，請將以下舊系統規格中的真實機構名稱、部門與網域去識別化，改用通用測試名稱（如「某教學單位」、「example.com」）。
+
+
+================================================================================
+【現行空間借用系統 — 逆向工程規格說明書 (As-Is System SRS)】
+================================================================================
+
+一、 系統基本資訊與底層技術架構
+--------------------------------------------------------------------------------
+1. 系統名稱：教學部 · 空間借用（會議室借用查詢）
+2. 程式版本：2026-11-28-101（前後端強制比對 APP_VERSION === apiVersion()，版本不符會於頂部顯示紅色警示條）。
+3. 部署與沙盒架構：
+   - 架構於 Google Apps Script Web App（IFRAME_SANDBOX 模式），內嵌於 googleusercontent.com 的 #sandboxFrame。
+   - 支援內嵌模式（EMBED）：當 frameDepth() >= 3 或設定 __MR_EMBED 時啟動，透過 window.parent.postMessage({ type: 'mr-height' | 'mr-top' }) 與外層入口網站溝通高度與捲動置頂。
+4. 通訊協定：
+   - 採用 GAS 原生 google.script.run 非同步 RPC 呼叫（逾時設定 callbackTimeout: 390000 毫秒，即 6.5 分鐘）。
+   - 資料壓縮還原：後端回傳的縮寫物件（z === 1）經由前端 fatBk() 函式補齊預設欄位。
+
+
+二、 前端介面敘述與互動功能規格 (Frontend UI/UX Narrative)
+--------------------------------------------------------------------------------
+1. 整體版面與響應式設計：
+   - 系統為單頁式應用（SPA），依據視窗寬度動態切換 <html> 類別：w-sm（<=620px 手機卡片模式）、w-md（621px~1419px 平板模式）、w-lg（>=1420px 桌面寬螢幕模式）。
+   - 無障礙字級縮放器（.fsz）：右上角提供「A- / 自動 / A+」按鈕，支援 70%、80%、90%、100%、115%、130%、150% 與 auto（依 1420px 比例自動計算 CSS zoom），偏好設定儲存於 localStorage.mr_fs。
+   - 主題與節慶皮膚：支援系統深淺色自動切換（prefers-color-scheme: dark）與暖黃高對比配色；並依台灣日期自動套用 12 個月份主題色與 7 大節慶橫幅（春節、元旦、端午、中秋、教師節、國慶、聖誕）。
+
+2. 頂部固定工具列（#pinbar）：
+   - 標題區：顯示系統主副標題與台灣時區最後同步時間（nowTW()）。
+   - 功能操作列（#act）：包含「查空檔」、「重新整理」、「使用說明」（條件顯示）、「查詢申請進度」、「器材借用」（條件顯示）、「線上申請」按鈕。手機版自動收合為右上角漢堡選單（#btnMenu）。
+   - 公告與須知區：#notice 顯示目前開放預約的月份（預設當月起共 3 個月）與唯讀月份提示；#rules 可展開閱讀借用條款與各空間承辦人聯絡方式。
+   - 分頁與圖例：#tabs 提供月份切換分頁（可選配「本週」分頁）；.legend 標示四種色塊狀態（已借用、SP Room 限指定單位、申請審核中斜線底紋、空檔）。
+
+3. 核心痛點介面：借用狀態矩陣（#panel）：
+   - 桌面版（buildTable_）呈現「3 個 Y 軸」的巨型二維矩陣：
+     * Y 軸 1（td.cd）：日期（1 號～31 號垂直展開，標註週末與國定假日）。
+     * Y 軸 2（td.cw）：星期幾（垂直伴隨日期）。
+     * Y 軸 3（td.cr）：教室名稱（每天垂直重複疊加 7～19 列；若點擊「模擬診間(12間)」的「▼ 展開 12 間」按鈕，單日會暴增至 19 列，整個月超過 500 列）。
+     * X 軸（th.tt）：17 個時間區段（07:00~08:00 至 23:00~24:00）。
+   - 捲軸黑科技（Hack）：為了同時固定左側 3 欄（left: 0, 48px, 102px）與頂部時間列，前端使用 IntersectionObserver 每 40px 建立虛擬軌道（pinRail）與懸浮複製表頭（fhead）及同步水平捲軸（hbar），在嵌入模式下極易產生破版與雙重捲軸互卡。
+   - 互動操作：滑鼠移至已借用區塊會顯示懸浮提示卡（.bktip）；桌面版支援滑鼠左鍵按住空檔水平拖曳框選時段（觸控裝置改為點擊起點與終點兩格），放開後直接開啟申請表單並帶入該空間與時段。
+   - 手機版（buildMobile）：隱藏大表格，改為「日期下拉選單 + 教室下拉選單」雙篩選器，下方以每日卡片流（.mcard）條列借用紀錄。
+
+4. 快速查空檔引擎（#qsBox）：
+   - 點擊「查空檔」展開多維度條件篩選面板：
+     * 日期條件：今天、本週、下週、未來 14 天、本月、自訂起訖日期、以及「每週固定重複（可複選星期幾與起訖日）」。
+     * 時段條件：上午（08:00~12:00）、下午（13:00~17:00）、晚上（17:00~21:00）、整天（07:00~24:00）、自訂起訖小時。
+     * 空間與其他條件：教室多選晶片、模擬診間需求間數（1~12 間）、是否含假日、以及「找活動」關鍵字即時搜尋框（qsFind()）。
+   - 查詢結果以「綠色按鈕（整段空）」、「橘色按鈕（部分空）」、「斜線框（申請審核中）」、「虛線灰框（不開放線上申請）」呈現，點擊綠色或橘色按鈕可直接跳轉申請表單。
+
+5. 今日借用折疊看板（#todayBox）：
+   - 位於主表格上方，預設展開（手機版預設收合），即時列出當日已核准借用，依台灣時間標示「使用中」徽章，已結束的場次預設折疊收合，每 60 秒自動更新狀態。
+
+6. 彈窗業務流程介面（Modals）：
+   - 線上申請彈窗（#ov）：包含日期、教室多選晶片（選模擬診間時動態展開 1~12 號子診間多選網格）、起訖時間下拉選單、申請單位、活動名稱、借用人姓名、員工編號、聯絡電話、院內信箱、人數備註與借用須知勾選框。自動將常用申請人資料快取於 localStorage.mr_apply。
+   - 查詢申請進度彈窗（#stOv）：輸入「申請編號 + 信箱」查詢審核狀態；提供「忘記申請編號？」透過信箱補寄紀錄；審核中或已核准案件可發起「取消申請」。
+   - 器材借用與歸還彈窗（#eqOv）：支援現場掃描動態 QR Code 開啟，包含「我要借用器材（依分類多選並灰階鎖定已借出器材）」與「我要歸還器材（依單號或電話查詢，支援本人歸還與代還）」兩大流程。
+   - 意見回饋彈窗（#fbOv）：右下角懸浮按鈕，輸入超過 4 個字元時延遲 600ms 自動呼叫後端關鍵字比對操作手冊並顯示推薦解答。
+
+
+三、 舊系統資料結構與硬編碼常數規格 (Data Models & Constants)
+--------------------------------------------------------------------------------
+1. 空間索引硬編碼（ROOMS & ROOM_ORDER）：
+   - 顯示順序：[0, 1, 2, 3, 4, 6]（依權限動態附加 5 與 7）
+   - 0: 會議室一(78人)
+   - 1: 模擬重症教室（預設列入 block 不開放線上申請）
+   - 2: OSCE廣場（預設列入 block 不開放線上申請）
+   - 3: 模擬診間(12間)（具備子空間 1~12 號，線上僅開放 3, 9, 10, 11, 12 號）
+   - 4: 會議室二(21人)
+   - 5: SP Room (8)（特殊權限空間，限指定單位）
+   - 6: EBM教室(30人)（空檔自動合併顯示為「開放自主學習」）
+   - 7: 外部唯讀空間（由承辦人在 Google 日曆維護，唯讀顯示「自主練習」）
+
+2. 時間槽位硬編碼：
+   - 最小單位 1 小時，共 17 個槽位（索引 0~16，對應 07:00~08:00 至 23:00~24:00）。
+
+3. 核心業務驗證與流程規則：
+   - 提前天數限制：線上申請須在 3 個上班日前提出（不含當天），當天或臨時借用阻擋申請。
+   - 兩階段信箱確認：送出申請後產生 A261029-1A2B3C 格式編號，使用者須於 24 小時內至信箱點擊確認連結才算正式送審（確認前不鎖定時段）；取消預約亦同。
+   - 非上班時段鑰匙提醒（keyNote）：借用日為週末假日，或時段涵蓋 07:00 開始、17:00 以後結束，自動顯示提前借鑰匙警示。
+
+
+四、 後端 RPC API 完整規格清單（共 106 個暴露函式）
+--------------------------------------------------------------------------------
+前端統一透過 google.script.run 呼叫以下後端函式（按業務模組分類）：
+
+[1. 系統控制與公開查詢 - 9 個]
+- doGet(e) : Web App 入口，回傳 HTML 頁面
+- apiVersion() : 回傳後端版本號字串供前端比對
+- apiSsnMode(mode) : 設定或讀取季節特效開關
+- apiGuideVer() / apiGuideMark(sid, ver) : 操作手冊版本檢核與已讀標記
+- apiPublic() : 抓回所有開放月份的預約紀錄、假日表、申請規則與版本號 rev
+- apiRev() : 輕量輪詢端點（每 20 秒觸發），回傳 { rev, arev } 檢查資料是否變更
+- apiAvail(params) : 伺服器端空檔查詢
+- apiView(params) : 記錄瀏覽或切換檢視模式
+
+[2. 線上申請與審核工作流 - 10 個]
+- apiApply(formData, clientInfo) : 建立線上申請（含 IP 與裝置資訊），寄發信箱確認信
+- apiConfirm(applyId, token) : 驗證信箱確認連結，將申請單轉為待審核狀態
+- apiStatus(applyId, email) : 憑申請編號與信箱查詢單筆申請進度
+- apiFindApplies(email) : 忘記申請編號功能，寄發該信箱歷史申請清單
+- apiReapplyInfo(applyId, key) : 取得舊申請單資料供快速重新申請
+- apiCancelRequest(applyId, email) : 發起取消申請並寄發取消確認信
+- apiCancelConfirm(applyId, token) : 點擊信中連結正式執行取消
+- apiApprove(sid, applyId, note) : 管理員核准申請單並寫入正式排程
+- apiReject(sid, applyId, reason) : 管理員駁回申請單並寄發通知
+- apiMine(sid) : 查詢登入同仁本人的借用與申請紀錄
+
+[3. 登記端核心排程與報表 - 13 個]
+- apiEditor(sid, year) : 載入指定年度的完整排程編輯資料
+- apiSave(sid, bookingData) : 新增或更新單筆正式借用紀錄
+- apiSaveMulti(sid, batchData) : 批次建立多筆借用（如每週固定重複）
+- apiDelete(sid, bookingId) : 軟刪除借用紀錄至回收桶
+- apiBin(sid) / apiRestore(sid, bookingId) : 檢視回收桶與還原誤刪紀錄
+- apiYield(sid, bookingId, partialData) : 釋出或讓渡部分／全部已登記時段
+- apiMarkUnused(sid, year, month, bookingId, flag) : 標記或取消「實際未使用 (No-show)」
+- apiImportCheck(sid, rows) / apiImport(sid, rows) : 批次匯入外部課表前的衝突預檢與寫入
+- apiXlsxLib() : 提供前端解析 Excel 檔案所需的輔助資訊
+- apiStats(sid, params) / apiMonthExport(sid, year, month) : 空間使用率統計與月報表匯出
+
+[4. 帳號認證、權限與人員管理 - 13 個]
+- apiLoginList() / apiLoginInfo(empId) : 取得可登入人員清單與密碼設定狀態
+- apiLogin(empId, password, clientInfo) / apiLoginFinish(...) : 執行登入驗證與建立 Session
+- apiLogout(sid) : 登出並銷毀伺服器端 Session
+- apiSendSetupCode(empId) / apiSetPassword(empId, code, newPw) : 首次啟用寄送驗證碼與設定密碼
+- apiChangePassword(sid, oldPw, newPw) / apiResetPw(sid, targetEmpId) : 修改密碼與管理員重設密碼
+- apiUpgradeCred(...) : 密碼雜湊演算法升級相容介面
+- apiAdmin(sid) / apiAdminApp(sid) : 載入管理員控制台設定與待審核案件清單
+- apiStaffAdd(sid, staffData) / apiStaffDel(sid, empId) : 新增與移除系統人員（superadmin / admin / staff）
+
+[5. 借用人名冊與代理人設定 - 8 個]
+- apiBorrowers(sid) / apiBorrowerHistory(sid, borrowerId) : 查詢常用借用人名單與歷史紀錄
+- apiBorrowerSave(sid, data) / apiBorrowerDel(sid, id) : 新增、修改、刪除借用人資料庫
+- apiBorrowerRebuild(sid) : 從歷史借用紀錄中自動重建借用人名冊
+- apiDelegList(sid) / apiDelegSave(sid, data) / apiDelegDel(sid, id) : 管理員職務代理人設定 CRUD
+
+[6. 門禁、鑰匙與休館管理 - 7 個]
+- apiClosedList(sid) / apiClosedSave(sid, data) / apiClosedDel(sid, id) : 設定空間暫停開放／維護時段
+- apiDoorList(sid, date) / apiDoorMark(sid, id, status) : 教室每日開關門檢查表與狀態標記
+- apiKeyList(sid, date) / apiKeyMark(sid, id, status) : 非上班時段鑰匙借出（out）與歸還（back）追蹤
+
+[7. Google Calendar 雙向同步 - 8 個]
+- checkCalendar(sid) / apiCalMode(sid, mode) : 檢查日曆權限狀態與切換同步模式
+- apiCalSync(sid) / apiCalDay(sid, date) / apiCalInfo(sid) : 執行全量同步、單日日曆抓取與日曆資訊查詢
+- calChanged(sid) / calUndoPreview(sid) / calUndoRun(sid) : 偵測日曆外部異動，並提供同步復原預覽與執行
+
+[8. 器材借用與 QR Code 歸還子系統 - 13 個]
+- apiEqPublic(qrKey) / apiEqQrKey(sid) / apiEqMode(sid, mode) : 取得公開器材清單與現場動態 QR Code 金鑰管理
+- apiEqApply(payload, clientInfo) / apiEqConfirm(id, token) / apiEqStatus(id, email) : 器材借用申請、確認與進度查詢
+- apiEqReturnFind(qrKey, query) / apiEqReturn(payload, clientInfo) : 查詢借出中器材與登記本人/代還紀錄
+- apiEqList(sid) / apiEqSave(sid, data) / apiEqAct(sid, id, action) : 管理端器材申請審核、借出與點收歸還
+- apiEqItemSave(sid, item) / apiEqItemBatch(sid, items) : 器材品項主檔單筆與批次維護
+
+[9. 意見回饋與智慧客服知識庫 - 11 個]
+- apiFeedbackSuggest(text, sid) : 輸入回饋內容時即時檢索操作手冊並回傳建議解答
+- apiFeedback(sid, payload, clientInfo) / apiFeedbackList(sid) : 提交意見回饋與後台列表檢視
+- apiFeedbackReply(sid, id, replyText) / apiFeedbackDone(sid, id) : 管理員回覆回饋與結案
+- apiReplyList(sid) / apiReplySave(sid, rule) / apiReplyDel(sid, id) / apiReplyDismiss(sid, id) : 自動回覆規則庫管理
+- apiKeepSim(...) / apiKeepPending(sid) / apiKeepAdmin(sid) / apiKeepAnswer(...) / apiKeepList(sid) : 常見問題留存與解答維護
+
+[10. 系統維運、資安稽核與排程 - 14 個]
+- apiNotifyCfg(sid) / apiNotifySave(sid, cfg) : 設定通知收件人與自動提醒規則
+- apiErrors(sid) / apiErrorsClear(sid) : 查詢與清空系統執行錯誤日誌
+- apiDataCheck(sid) / apiProtect(sid) / apiArchive(sid, year) : 試算表資料完整性檢查、工作表防誤改保護與年度封存
+- apiBackupList(sid) / apiBackupPreview(sid, id) / apiBackupRestore(sid, id) : 系統備份管理與還原
+- apiSecReport(sid) / apiSecRun(sid) : 異常 IP 登入失敗偵測與資安稽核報告
+- dailyJob() / apiSchedStatus(sid) / apiRunDaily(sid) / installTriggers(sid) : 每日排程觸發器管理
+- oldSyncJob() / setup() / testMail() / 測試備份() : 舊系統相容任務、初始化腳本與內部測試函式
+================================================================================

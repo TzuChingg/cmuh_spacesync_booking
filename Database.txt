@@ -1,0 +1,5208 @@
+{
+    "eqqr": true,
+    "rev": "323",
+    "months": [
+        {
+            "month": 12,
+            "bookings": [
+                {
+                    "unit": "內科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 6,
+                    "id": "o1c6cd642db62da",
+                    "day": 1,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "unit": "OSCE9、10、11、12心臟超音波",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 14,
+                    "cStart": 10,
+                    "id": "of153b75d52b7df",
+                    "subrooms": [
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 1,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "O-01教案討論",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 8,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "o36b110c14ffd1d",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1,
+                    "day": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9_醫學生會議",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 9,
+                    "id": "o59a4ac0e72e6f0",
+                    "subrooms": [
+                        9
+                    ],
+                    "day": 1,
+                    "ro": 1
+                },
+                {
+                    "unit": "兒科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 1,
+                    "id": "of089308f32a767",
+                    "day": 2,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "內科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 6,
+                    "id": "o1cdf66f809f921",
+                    "day": 2,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "O-01教案討論",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 3,
+                    "cStart": 2,
+                    "id": "o1b8f42138b2863",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 2,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "個管師平台會議",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 6,
+                    "cStart": 5,
+                    "id": "obeea54ee4042b5",
+                    "subrooms": [],
+                    "day": 2,
+                    "ro": 1
+                },
+                {
+                    "unit": "醫行室討論會議",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 10,
+                    "old": 1,
+                    "cStart": 9,
+                    "id": "oedd40885083892",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 2
+                },
+                {
+                    "unit": "外科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 6,
+                    "id": "odfe5eff1c34491",
+                    "subrooms": [],
+                    "day": 3,
+                    "ro": 1
+                },
+                {
+                    "unit": "師培課程",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 11,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "oa96c267c0d18dd",
+                    "ro": 1,
+                    "day": 3,
+                    "subrooms": []
+                },
+                {
+                    "unit": "OSCE7 錄製9:00-12:00|OSCE7、12數位轉型科技辦公室 醫療科技展虛擬醫院",
+                    "rooms": [
+                        3
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 1,
+                    "id": "odf57e174a67ea5",
+                    "subrooms": [
+                        7
+                    ],
+                    "ro": 1,
+                    "day": 3
+                },
+                {
+                    "unit": "兒童醫院健康深耕會議",
+                    "rooms": [
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 8,
+                    "cStart": 7,
+                    "id": "od43345d899a778",
+                    "day": 3,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "急診模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "o136c30b718a38e",
+                    "day": 4,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "unit": "BLS",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 14,
+                    "cStart": 5,
+                    "id": "o7e31eba0c966ea",
+                    "ro": 1,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 4
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科晨會",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 1,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "o83d20097d2ff03",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 4
+                },
+                {
+                    "unit": "藥劑部會議",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 8,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "oe8881b974e763a",
+                    "day": 4,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "unit": "BLS",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "odc0f7c28cd443d",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1,
+                    "day": 5
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "麻醉科住院醫師模擬考試",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 10,
+                    "cStart": 5,
+                    "id": "o001355d7851599",
+                    "day": 5,
+                    "ro": 1,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "AHA ACLS",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 12,
+                    "cStart": 0,
+                    "id": "o83d3c32a438e9a",
+                    "day": 6,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "AHA ACLS",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "o86315804ea16e3",
+                    "ro": 1,
+                    "day": 7,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "內科模擬",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 6,
+                    "id": "oad34836de5d916",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 7
+                },
+                {
+                    "unit": "師培課程",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 11,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "oc9459401196d7a",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 7
+                },
+                {
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "rooms": [
+                        3
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o6d887d2bb3b738",
+                    "ro": 1,
+                    "day": 7,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "新進課程",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "oa676c4e50331c2",
+                    "day": 8,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "unit": "師培課程",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "o6ed6f24ed0b0a4",
+                    "subrooms": [],
+                    "day": 8,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "o2e055e16885a4b",
+                    "ro": 1,
+                    "day": 8,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "泌尿部教學住診",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 1,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "oe7d0e4e93256dc",
+                    "subrooms": [],
+                    "day": 8,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "婦產科模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 2,
+                    "id": "o1e39ab423f9f6e",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "內科模擬課程",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "o5daf7a7c774859",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 9
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "師培課程",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "o04a25250405b6e",
+                    "subrooms": [],
+                    "day": 9,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "unit": "PGY社區合作會議",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 7,
+                    "cStart": 3,
+                    "id": "oeb63cd4375151f",
+                    "day": 9,
+                    "ro": 1,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "OSCE9、10、11、12心臟超音波",
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 14,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o7eb7fc74f9d84b",
+                    "subrooms": [
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1,
+                    "day": 9
+                },
+                {
+                    "unit": "泌尿科黃志平教學住診會議",
+                    "rooms": [
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 3,
+                    "old": 1,
+                    "cStart": 1,
+                    "id": "o1faa18fbc57f6f",
+                    "subrooms": [],
+                    "day": 9,
+                    "ro": 1
+                },
+                {
+                    "unit": "兒科討論會",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 8,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "o760e256e40b8c0",
+                    "ro": 1,
+                    "day": 9,
+                    "subrooms": []
+                },
+                {
+                    "unit": "外科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "o3b6c344f66b00c",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 10
+                },
+                {
+                    "unit": "師培課程",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "od42c6c03aeb52a",
+                    "day": 10,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "o8beea51d8eabfe",
+                    "day": 10,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "ro": 1
+                },
+                {
+                    "unit": "部會",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 6,
+                    "cStart": 5,
+                    "id": "o247c639b406a0c",
+                    "day": 11,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "BLS",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 14,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o31d5fce435fe29",
+                    "day": 11,
+                    "ro": 1,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科晨會",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "o8670f81508cc5a",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 11
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "AHA ACLS",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 12,
+                    "cStart": 0,
+                    "id": "oafa16ab23707b7",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1,
+                    "day": 12
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "AHA ACLS",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 12,
+                    "cStart": 0,
+                    "id": "o7b2085436bc664",
+                    "day": 13,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "AHA ACLS",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 12,
+                    "cStart": 0,
+                    "id": "o9ca8d5bb8f4c0d",
+                    "ro": 1,
+                    "day": 14,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "AHA ACLS",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 12,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "ofc690915fe16b0",
+                    "day": 15,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1
+                },
+                {
+                    "unit": "內科部PGY核心課程",
+                    "rooms": [
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 6,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "o879f6092ed15fb",
+                    "day": 15,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "內科模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 10,
+                    "old": 1,
+                    "cStart": 6,
+                    "id": "o44f8f973cc46fe",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 16
+                },
+                {
+                    "unit": "OSCE3臨床藥學科",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "o34503f1ef20864",
+                    "ro": 1,
+                    "day": 16,
+                    "subrooms": [
+                        3
+                    ]
+                },
+                {
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "rooms": [
+                        3
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "od646a80c15aec8",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 16,
+                    "ro": 1
+                },
+                {
+                    "unit": "臨培會議Q4",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 11,
+                    "old": 1,
+                    "cStart": 9,
+                    "id": "oa5b9238e77f09e",
+                    "day": 17,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o008cb08892537c",
+                    "ro": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 17
+                },
+                {
+                    "unit": "出國進修",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 11,
+                    "old": 1,
+                    "cStart": 9,
+                    "id": "o2b3624c629f68e",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 17
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "急診模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "o7ab363d0278fc5",
+                    "day": 18,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "兒科模擬課程",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "od8f8a81c23dd87",
+                    "subrooms": [],
+                    "day": 18,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "師培課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "o549234f27d34c2",
+                    "day": 18,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科晨會",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "o66c0a02fb4bc8d",
+                    "day": 18,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "ACLS",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "o425a9ed4d30ca1",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 19
+                },
+                {
+                    "unit": "ACLS",
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "oab664e267c19ca",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1,
+                    "day": 19
+                },
+                {
+                    "unit": "ACLS",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "odb998f3f454cde",
+                    "day": 20,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "ACLS",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "o1993c4b45e409e",
+                    "ro": 1,
+                    "day": 20,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "BLS",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "od9a826325bd939",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 21,
+                    "ro": 1
+                },
+                {
+                    "unit": "師培課程",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 11,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o4be97fbfbd2660",
+                    "subrooms": [],
+                    "day": 21,
+                    "ro": 1
+                },
+                {
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "o76329c74a9f0b1",
+                    "ro": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 21
+                },
+                {
+                    "unit": "新進課程",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "o41f7479f21086c",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 22
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "師培課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "oed259955223489",
+                    "subrooms": [],
+                    "day": 22,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        1
+                    ],
+                    "unit": "主管訓練-分組討論",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "oe7171360baa0a7",
+                    "ro": 1,
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        2
+                    ],
+                    "unit": "OSCE 1-6 主管訓練-分組討論",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "oc1d3bd83c50552",
+                    "subrooms": [],
+                    "day": 22,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "o0542aadc961317",
+                    "day": 22,
+                    "ro": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "主管訓練-分組討論",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 8,
+                    "id": "o26d05575b44af8",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 22
+                },
+                {
+                    "unit": "護理新進人員訓練",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 1,
+                    "id": "ob210963502d30b",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 23
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "急診模擬課程",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "oc11314161b0379",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 23
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "師培課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "o19eee6946a6b04",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 23
+                },
+                {
+                    "unit": "osce8-12護理新進人員訓練",
+                    "rooms": [
+                        2
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 1,
+                    "id": "o4e89b0755f9c57",
+                    "subrooms": [],
+                    "day": 23,
+                    "ro": 1
+                },
+                {
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "odca290bda5913a",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 23,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "A組精進",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 3,
+                    "id": "od5e3c9c1e757e6",
+                    "ro": 1,
+                    "day": 23,
+                    "subrooms": []
+                },
+                {
+                    "unit": "住院醫師CCC會議",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 6,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "o51b69968c89287",
+                    "day": 23,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "護理新進人員訓練",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 1,
+                    "id": "od49fb65d036157",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "模擬課程",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "oab9270432ac28b",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "師培課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 11,
+                    "cStart": 10,
+                    "id": "oba67980b6f0257",
+                    "day": 24,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "osce8-12護理新進人員訓練",
+                    "rooms": [
+                        2
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 4,
+                    "cStart": 1,
+                    "id": "oe928c8f4796570",
+                    "day": 24,
+                    "subrooms": [],
+                    "ro": 1
+                },
+                {
+                    "unit": "OSCE3臨床藥學科",
+                    "rooms": [
+                        3
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "o2e9d7777b28a27",
+                    "ro": 1,
+                    "subrooms": [
+                        3
+                    ],
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "出國進修",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 10,
+                    "cStart": 8,
+                    "id": "oeac6c520ea1fea",
+                    "day": 24,
+                    "ro": 1,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "臨床教練工作坊",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 10,
+                    "cStart": 2,
+                    "id": "oef3cf3af0bf39a",
+                    "subrooms": [],
+                    "day": 25,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "臨床教練工作坊",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 10,
+                    "old": 1,
+                    "cStart": 2,
+                    "id": "o948f79c71a5a5f",
+                    "ro": 1,
+                    "day": 25,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "臨床教練工作坊",
+                    "rooms": [
+                        0
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 10,
+                    "old": 1,
+                    "cStart": 2,
+                    "id": "o6fa1ccb3cd5907",
+                    "ro": 1,
+                    "day": 26,
+                    "subrooms": []
+                },
+                {
+                    "unit": "臨床教練工作坊",
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 10,
+                    "old": 1,
+                    "cStart": 2,
+                    "id": "oe0cfc8839503a8",
+                    "day": 26,
+                    "ro": 1,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "AHA ACLS",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 12,
+                    "old": 1,
+                    "cStart": 0,
+                    "id": "of57f2df050e811",
+                    "day": 27,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1
+                },
+                {
+                    "unit": "AHA ACLS／13:00-17:00 OSCE廣場_急診clerk技術練習",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 12,
+                    "cStart": 0,
+                    "id": "o755bd195d1f029",
+                    "day": 28,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "o1271851b24363c",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 29
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "Q4_醫教會",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 12,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "obd7b927472a753",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 29
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "o3ee6e885b165cd",
+                    "day": 29,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "ro": 1
+                },
+                {
+                    "unit": "臨床試驗中心會議",
+                    "rooms": [
+                        4
+                    ],
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 7,
+                    "id": "o0c59439a9222ca",
+                    "ro": 1,
+                    "subrooms": [],
+                    "day": 29
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "急診模擬",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "cEnd": 4,
+                    "old": 1,
+                    "cStart": 1,
+                    "id": "o47b9f082962800",
+                    "subrooms": [],
+                    "ro": 1,
+                    "day": 30
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "o09b036a3ec3291",
+                    "ro": 1,
+                    "day": 30,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "month": 12,
+                    "activity": "",
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "o0f9f3f9c2b2ac8",
+                    "day": 30,
+                    "ro": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "藥劑部實習生 OSCE考前座談",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "old": 1,
+                    "cEnd": 8,
+                    "cStart": 7,
+                    "id": "o8c420bcd3a6a49",
+                    "subrooms": [],
+                    "day": 30,
+                    "ro": 1
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "模擬課程",
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 9,
+                    "old": 1,
+                    "cStart": 5,
+                    "id": "o7f386d56cc5f12",
+                    "ro": 1,
+                    "day": 31,
+                    "subrooms": []
+                },
+                {
+                    "unit": "OSCE9-11醫學生技能自主練習",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "",
+                    "month": 12,
+                    "year": 2026,
+                    "cEnd": 13,
+                    "old": 1,
+                    "cStart": 10,
+                    "id": "of132219792d100",
+                    "day": 31,
+                    "ro": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_1",
+                    "subrooms": [],
+                    "day": 1
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_2",
+                    "subrooms": [],
+                    "day": 2
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_3",
+                    "day": 3,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_4",
+                    "subrooms": [],
+                    "day": 4
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_5",
+                    "day": 5,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_6",
+                    "day": 6,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_7",
+                    "subrooms": [],
+                    "day": 7
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_8",
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_9",
+                    "day": 9,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_10",
+                    "day": 10,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_11",
+                    "day": 11,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_12",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_13",
+                    "day": 13,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_14",
+                    "subrooms": [],
+                    "day": 14
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_15",
+                    "day": 15,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_16",
+                    "subrooms": [],
+                    "day": 16
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_17",
+                    "subrooms": [],
+                    "day": 17
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_18",
+                    "subrooms": [],
+                    "day": 18
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_19",
+                    "day": 19,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_20",
+                    "day": 20,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_21",
+                    "day": 21,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_22",
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_23",
+                    "subrooms": [],
+                    "day": 23
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_24",
+                    "subrooms": [],
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_25",
+                    "day": 25,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_26",
+                    "day": 26,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_27",
+                    "subrooms": [],
+                    "day": 27
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_28",
+                    "subrooms": [],
+                    "day": 28
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_29",
+                    "day": 29,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_30",
+                    "day": 30,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_31",
+                    "day": 31,
+                    "subrooms": []
+                }
+            ],
+            "year": 2026,
+            "old": 1
+        },
+        {
+            "month": 1,
+            "bookings": [
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_4_3_10",
+                    "day": 4,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "新進課程",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_5_0_0",
+                    "subrooms": [],
+                    "day": 5
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "兒科模擬課程",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "imp_5_0_6",
+                    "subrooms": [],
+                    "day": 5
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_5_3_10",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 6
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "imp_6_0_0",
+                    "day": 6,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "PGY學員座談會",
+                    "cEnd": 16,
+                    "cStart": 7,
+                    "id": "imp_7_0_7",
+                    "day": 7,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        2
+                    ],
+                    "activity": "PGY學員座談會",
+                    "cEnd": 13,
+                    "cStart": 8,
+                    "id": "imp_7_2_8",
+                    "day": 7,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "PGY學員座談會",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_7_3_10",
+                    "day": 7,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "急診模擬",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_8_0_0",
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_9_0_0",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 9
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "臨床教練工作坊",
+                    "cEnd": 11,
+                    "cStart": 5,
+                    "id": "imp_9_0_5",
+                    "day": 9,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "臨床教練工作坊",
+                    "cEnd": 11,
+                    "cStart": 1,
+                    "id": "imp_9_4_1",
+                    "day": 9,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0,
+                        2,
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "評分考官訓練",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "imp_10_0_0",
+                    "day": 10,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "急診",
+                    "rooms": [
+                        2
+                    ],
+                    "activity": "clerk技術練習",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_11_2_5",
+                    "subrooms": [],
+                    "day": 11
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_11_3_10",
+                    "day": 14,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "BLS",
+                    "cEnd": 14,
+                    "cStart": 11,
+                    "id": "imp_12_0_11",
+                    "day": 12,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        1
+                    ],
+                    "activity": "麻醉科模擬課程",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_12_1_5",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 5,
+                    "cStart": 0,
+                    "id": "imp_13_0_0",
+                    "day": 13,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "兒科模擬課程",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "imp_13_0_6",
+                    "subrooms": [],
+                    "day": 13
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "婦產科模擬",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "imp_14_0_6",
+                    "day": 14,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "急診模擬",
+                    "cEnd": 4,
+                    "cStart": 1,
+                    "id": "imp_15_0_1",
+                    "day": 15,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_15_0_5",
+                    "day": 15,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        2,
+                        3
+                    ],
+                    "unit": "護理部",
+                    "activity": "新進人員到職訓練",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_18_0_5",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 18
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_18_3_10",
+                    "day": 18,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        0
+                    ],
+                    "unit": "",
+                    "activity": "新進課程-紜慈",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_19_0_0",
+                    "subrooms": [],
+                    "day": 19
+                },
+                {
+                    "unit": "",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "護理部新進人員到職訓練(蕭旭喬#14220)慧如",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_19_0_5",
+                    "subrooms": [],
+                    "day": 19
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_19_3_10",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 19
+                },
+                {
+                    "unit": "護理部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "新進人員到職訓練",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "imp_20_0_0",
+                    "subrooms": [],
+                    "day": 20
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "急診模擬",
+                    "cEnd": 3,
+                    "cStart": 0,
+                    "id": "imp_22_0_0",
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "unit": "護理部",
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "activity": "新進人員到職訓練",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_22_2_0",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 22
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "ACLS",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "imp_23_0_0",
+                    "day": 24,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "急診",
+                    "rooms": [
+                        2
+                    ],
+                    "activity": "clerk技術練習",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "imp_25_2_5",
+                    "subrooms": [],
+                    "day": 25
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        1
+                    ],
+                    "activity": "麻醉科模擬課程",
+                    "cEnd": 10,
+                    "cStart": 6,
+                    "id": "imp_26_1_6",
+                    "subrooms": [],
+                    "day": 26
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "imp_26_3_10",
+                    "day": 26,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "兒科模擬課程",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "imp_27_0_6",
+                    "day": 27,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "急診模擬",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "imp_29_0_0",
+                    "subrooms": [],
+                    "day": 29
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "臨床教練工作坊",
+                    "cEnd": 11,
+                    "cStart": 0,
+                    "id": "imp_31_0_0",
+                    "day": 31,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvrdikmejf5i",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 11
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "休克超音波工作坊",
+                    "cEnd": 11,
+                    "cStart": 0,
+                    "id": "bmvrdlvg4f2jx",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 16
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvrdp28m67tr",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 20
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvrdpgz2n9wv",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 21
+                },
+                {
+                    "unit": "護理部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "新進人員到職訓練",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "bmvrdqo0qvcop",
+                    "subrooms": [],
+                    "day": 21
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "ACLS",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "bmvrdtbw09j97",
+                    "day": 23,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvrdv0kknhtt",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 27
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvrdv0kkft9q",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 28
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "PGY學員座談會",
+                    "cEnd": 9,
+                    "cStart": 8,
+                    "id": "b41b8a076c20c4c",
+                    "day": 7,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "PGY學員座談會",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "b8fce8e22a4964c",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        12
+                    ],
+                    "day": 7
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科",
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "bafae583f451f45",
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "unit": "皮膚科",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "b12d94647e8554b",
+                    "day": 15,
+                    "subrooms": []
+                },
+                {
+                    "unit": "皮膚科",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "b8fe9a5eda59447",
+                    "subrooms": [],
+                    "day": 22
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科",
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "bff8c7ded362c4b",
+                    "day": 29,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "unit": "急診",
+                    "activity": "住院醫師測驗",
+                    "cEnd": 9,
+                    "cStart": 1,
+                    "id": "ba9aaecd679454f",
+                    "day": 8,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "藥劑部臨床藥學科",
+                    "activity": "藥學實習生文獻導讀",
+                    "cEnd": 9,
+                    "cStart": 8,
+                    "id": "b36736e7ed85240",
+                    "day": 20,
+                    "subrooms": [
+                        3
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "藥劑部臨床藥學科",
+                    "activity": "藥學實習生文獻導讀",
+                    "cEnd": 9,
+                    "cStart": 8,
+                    "id": "bf421d3dd171b42",
+                    "subrooms": [
+                        3
+                    ],
+                    "day": 13
+                },
+                {
+                    "rooms": [
+                        0,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "臨床教練工作坊",
+                    "cEnd": 11,
+                    "cStart": 0,
+                    "id": "b43d65bd2594748",
+                    "day": 30,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "日曆活動",
+                    "activity": "PGY EBM課程",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "bc60a404bc39c45",
+                    "day": 5,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "日曆活動",
+                    "activity": "職能物理課程(研究文獻)",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "b163fbd0bf6404b",
+                    "day": 16,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "藥學OSCE",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "bafa6bbee9da34e",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 5
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "藥學OSCE",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "b6c44cf85ded744",
+                    "day": 5,
+                    "subrooms": [
+                        5
+                    ]
+                },
+                {
+                    "unit": "急診",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "住院醫師測驗",
+                    "cEnd": 9,
+                    "cStart": 2,
+                    "id": "b8efae8169bd841",
+                    "day": 8,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "模擬課程",
+                    "cEnd": 4,
+                    "cStart": 1,
+                    "id": "bbbe6fed788004c",
+                    "subrooms": [],
+                    "day": 11
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "模擬課程",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "b5449c60d48ba42",
+                    "day": 18,
+                    "subrooms": []
+                },
+                {
+                    "unit": "臨床試驗中心",
+                    "rooms": [
+                        4
+                    ],
+                    "activity": "會議",
+                    "cEnd": 9,
+                    "cStart": 7,
+                    "id": "bc5316867763249",
+                    "day": 26,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "外科部",
+                    "activity": "PGY座談",
+                    "cEnd": 5,
+                    "cStart": 4,
+                    "id": "b2200095b09bb49",
+                    "day": 28,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "b70170406d25f47",
+                    "subrooms": [
+                        3,
+                        12
+                    ],
+                    "day": 18
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "b3c242554779a4b",
+                    "day": 25,
+                    "subrooms": [
+                        3,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bec2b85fc3d3d46",
+                    "day": 11,
+                    "subrooms": [
+                        3,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_1",
+                    "day": 1,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_2",
+                    "subrooms": [],
+                    "day": 2
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_3",
+                    "day": 3,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_4",
+                    "subrooms": [],
+                    "day": 4
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_5",
+                    "subrooms": [],
+                    "day": 5
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_6",
+                    "day": 6,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_7",
+                    "day": 7,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_8",
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_9",
+                    "day": 9,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_10",
+                    "subrooms": [],
+                    "day": 10
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_11",
+                    "subrooms": [],
+                    "day": 11
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_12",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_13",
+                    "day": 13,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_14",
+                    "subrooms": [],
+                    "day": 14
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_15",
+                    "subrooms": [],
+                    "day": 15
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_16",
+                    "day": 16,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_17",
+                    "day": 17,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_18",
+                    "subrooms": [],
+                    "day": 18
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_19",
+                    "day": 19,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_20",
+                    "subrooms": [],
+                    "day": 20
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_21",
+                    "day": 21,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_22",
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_23",
+                    "subrooms": [],
+                    "day": 23
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_24",
+                    "subrooms": [],
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_25",
+                    "day": 25,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_26",
+                    "day": 26,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_27",
+                    "subrooms": [],
+                    "day": 27
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_28",
+                    "subrooms": [],
+                    "day": 28
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_29",
+                    "day": 29,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_30",
+                    "subrooms": [],
+                    "day": 30
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_31",
+                    "day": 31,
+                    "subrooms": []
+                }
+            ],
+            "year": 2027
+        },
+        {
+            "month": 2,
+            "bookings": [
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mvm63",
+                    "day": 1,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274myy7c",
+                    "day": 2,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mnwrn",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 11
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mu7he",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 15
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mk90e",
+                    "day": 16,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mzzj8",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 17
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274m1kcx",
+                    "day": 18,
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生技能自主練習",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bmvre274mdnay",
+                    "subrooms": [
+                        9,
+                        10,
+                        11
+                    ],
+                    "day": 24
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 9,
+                    "cStart": 1,
+                    "id": "bmvre3wzk4e2u",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 11
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "bmvre4ciucouw",
+                    "day": 13,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "急診模擬",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "bmvre6tx6hk7b",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "BLS",
+                    "cEnd": 16,
+                    "cStart": 11,
+                    "id": "bmvre7cbcp4h7",
+                    "day": 12,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "PGY招考",
+                    "cEnd": 16,
+                    "cStart": 5,
+                    "id": "bmvre8gjh049n",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 13
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "PGY招考",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "id": "bmvre8mwtksvx",
+                    "day": 14,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "新進課程",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "bmvre9fwko3ei",
+                    "day": 16,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "急診模擬",
+                    "cEnd": 4,
+                    "cStart": 0,
+                    "id": "bmvreagbk8qng",
+                    "subrooms": [],
+                    "day": 19
+                },
+                {
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "休克超音波工作坊",
+                    "cEnd": 11,
+                    "cStart": 0,
+                    "id": "bmvrebltko8xl",
+                    "day": 20,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "休克超音波工作坊",
+                    "cEnd": 11,
+                    "cStart": 0,
+                    "id": "bmvrebltkls6c",
+                    "day": 21,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        2
+                    ],
+                    "unit": "急診",
+                    "activity": "clerk技術練習",
+                    "cEnd": 9,
+                    "cStart": 5,
+                    "id": "bmvrecnmw7268",
+                    "subrooms": [],
+                    "day": 22
+                },
+                {
+                    "rooms": [
+                        2,
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "PGY侵入性技能考",
+                    "cEnd": 13,
+                    "cStart": 6,
+                    "id": "bmvredda4914e",
+                    "day": 23,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "unit": "教學部",
+                    "activity": "兒科模擬課程",
+                    "cEnd": 9,
+                    "cStart": 6,
+                    "id": "bmvreeqf36h73",
+                    "day": 24,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "ACLS",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "bmvreg9pey8x8",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 27
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        2,
+                        3,
+                        4
+                    ],
+                    "activity": "ACLS",
+                    "cEnd": 9,
+                    "cStart": 0,
+                    "id": "bmvreg9pensau",
+                    "day": 28,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "日曆活動",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "兒醫病歷系統操作教學",
+                    "cEnd": 4,
+                    "cStart": 4,
+                    "id": "bcb8dd4e9ced44c",
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        3
+                    ],
+                    "activity": "超音波指導醫師第二階段",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "id": "b3dc1024087a34f",
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ],
+                    "day": 25
+                },
+                {
+                    "rooms": [
+                        2,
+                        3,
+                        4
+                    ],
+                    "unit": "教學部",
+                    "activity": "急診住院醫師期中測驗",
+                    "cEnd": 10,
+                    "cStart": 0,
+                    "id": "b0098cc42768648",
+                    "day": 26,
+                    "subrooms": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12
+                    ]
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        0,
+                        1
+                    ],
+                    "activity": "急診住院醫師期中測驗",
+                    "cEnd": 10,
+                    "cStart": 0,
+                    "id": "b6018db84410141",
+                    "subrooms": [],
+                    "day": 26
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科",
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "b244abbeae5a140",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        4
+                    ],
+                    "unit": "皮膚科",
+                    "activity": "晨會",
+                    "cEnd": 1,
+                    "cStart": 0,
+                    "id": "b4aaeaf734cb14f",
+                    "day": 19,
+                    "subrooms": []
+                },
+                {
+                    "unit": "藥劑部",
+                    "rooms": [
+                        0
+                    ],
+                    "activity": "實習生結訓座談",
+                    "cEnd": 8,
+                    "cStart": 5,
+                    "id": "b19034ce41d0a49",
+                    "subrooms": [],
+                    "day": 19
+                },
+                {
+                    "unit": "教學部",
+                    "rooms": [
+                        3
+                    ],
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "b9c97e6f8e67a4e",
+                    "day": 15,
+                    "subrooms": [
+                        3,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bc7d09493c89d4b",
+                    "day": 22,
+                    "subrooms": [
+                        3,
+                        12
+                    ]
+                },
+                {
+                    "rooms": [
+                        3
+                    ],
+                    "unit": "教學部",
+                    "activity": "醫學生呼吸道課程",
+                    "cEnd": 13,
+                    "cStart": 10,
+                    "id": "bf62b627314f945",
+                    "subrooms": [
+                        3,
+                        12
+                    ],
+                    "day": 1
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_1",
+                    "subrooms": [],
+                    "day": 1
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_2",
+                    "subrooms": [],
+                    "day": 2
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_3",
+                    "subrooms": [],
+                    "day": 3
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_4",
+                    "subrooms": [],
+                    "day": 4
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_5",
+                    "subrooms": [],
+                    "day": 5
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_6",
+                    "subrooms": [],
+                    "day": 6
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_7",
+                    "day": 7,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_8",
+                    "subrooms": [],
+                    "day": 8
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_9",
+                    "subrooms": [],
+                    "day": 9
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_10",
+                    "day": 10,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_11",
+                    "day": 11,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_12",
+                    "day": 12,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_13",
+                    "subrooms": [],
+                    "day": 13
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_14",
+                    "day": 14,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_15",
+                    "subrooms": [],
+                    "day": 15
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_16",
+                    "subrooms": [],
+                    "day": 16
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_17",
+                    "subrooms": [],
+                    "day": 17
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_18",
+                    "subrooms": [],
+                    "day": 18
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_19",
+                    "subrooms": [],
+                    "day": 19
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_20",
+                    "day": 20,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_21",
+                    "day": 21,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_22",
+                    "day": 22,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_23",
+                    "subrooms": [],
+                    "day": 23
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_24",
+                    "subrooms": [],
+                    "day": 24
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_25",
+                    "day": 25,
+                    "subrooms": []
+                },
+                {
+                    "rooms": [
+                        6
+                    ],
+                    "unit": "不開放",
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_26",
+                    "day": 26,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "21:00 後不開放",
+                    "cEnd": 16,
+                    "cStart": 14,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_27",
+                    "day": 27,
+                    "subrooms": []
+                },
+                {
+                    "unit": "不開放",
+                    "rooms": [
+                        6
+                    ],
+                    "activity": "星期日不開放",
+                    "cEnd": 16,
+                    "cStart": 0,
+                    "closed": true,
+                    "fixed": true,
+                    "id": "ch6_28",
+                    "subrooms": [],
+                    "day": 28
+                }
+            ],
+            "year": 2027
+        }
+    ],
+    "holidays": {
+        "2027-6-5": "",
+        "2027-2-9": "補初一",
+        "2027-6-6": "",
+        "2027-7-10": "",
+        "2027-2-5": "除夕",
+        "2027-2-6": "初一",
+        "2027-2-7": "初二",
+        "2027-2-8": "初三",
+        "2027-6-9": "端午節",
+        "2027-4-18": "",
+        "2027-1-24": "",
+        "2027-4-17": "",
+        "2027-12-26": "",
+        "2027-12-24": "補行憲",
+        "2027-12-25": "行憲",
+        "2027-9-28": "教師節",
+        "2027-4-10": "",
+        "2027-4-11": "",
+        "2027-2-4": "小年夜",
+        "2027-9-25": "",
+        "2027-9-26": "",
+        "2027-1-23": "",
+        "2027-12-11": "",
+        "2027-12-12": "",
+        "2027-1-16": "",
+        "2027-1-17": "",
+        "2027-12-19": "",
+        "2027-9-18": "",
+        "2027-9-19": "",
+        "2027-12-18": "",
+        "2027-1-10": "",
+        "2027-6-27": "",
+        "2027-6-26": "",
+        "2027-9-15": "中秋節",
+        "2027-9-11": "",
+        "2027-9-4": "",
+        "2027-5-8": "",
+        "2027-9-12": "",
+        "2027-9-5": "",
+        "2027-5-9": "",
+        "2027-5-2": "",
+        "2027-6-20": "",
+        "2027-1-9": "",
+        "2027-3-28": "",
+        "2027-6-19": "",
+        "2027-3-27": "",
+        "2027-10-23": "",
+        "2027-10-25": "光復節",
+        "2027-10-24": "",
+        "2027-3-20": "",
+        "2027-1-2": "",
+        "2027-6-13": "",
+        "2027-6-12": "",
+        "2027-1-3": "",
+        "2027-3-21": "",
+        "2027-5-1": "勞動節",
+        "2027-1-1": "元旦",
+        "2027-10-9": "",
+        "2027-10-10": "國慶日",
+        "2027-12-31": "補元旦",
+        "2027-10-11": "補國慶",
+        "2027-10-3": "",
+        "2027-10-2": "",
+        "2027-10-16": "",
+        "2027-8-28": "",
+        "2027-8-29": "",
+        "2027-10-17": "",
+        "2027-3-13": "",
+        "2027-3-14": "",
+        "2027-8-21": "",
+        "2027-8-22": "",
+        "2027-5-30": "",
+        "2027-4-3": "",
+        "2027-4-4": "兒童節",
+        "2027-4-5": "清明節",
+        "2027-8-1": "",
+        "2027-4-6": "補兒童",
+        "2027-8-7": "",
+        "2027-8-8": "",
+        "2027-5-29": "",
+        "2027-11-13": "",
+        "2027-11-14": "",
+        "2027-5-23": "",
+        "2027-5-22": "",
+        "2027-8-14": "",
+        "2027-8-15": "",
+        "2027-11-6": "",
+        "2027-11-7": "",
+        "2027-10-30": "",
+        "2027-2-28": "和平",
+        "2027-2-27": "和平",
+        "2027-10-31": "",
+        "2027-2-20": "",
+        "2027-5-16": "",
+        "2027-5-15": "",
+        "2027-2-21": "",
+        "2027-7-4": "",
+        "2027-7-31": "",
+        "2027-3-6": "",
+        "2027-3-7": "",
+        "2027-7-3": "",
+        "2027-2-14": "",
+        "2027-3-1": "補和平",
+        "2027-4-30": "補勞動",
+        "2027-2-10": "補初二",
+        "2027-7-24": "",
+        "2027-2-13": "",
+        "2027-7-25": "",
+        "2027-12-5": "",
+        "2027-12-4": "",
+        "2028-1-1": "元旦",
+        "2027-11-20": "",
+        "2027-11-21": "",
+        "2027-11-28": "",
+        "2027-11-27": "",
+        "2027-1-30": "",
+        "2027-7-17": "",
+        "2027-7-18": "",
+        "2027-7-11": "",
+        "2027-4-25": "",
+        "2027-1-31": "",
+        "2027-4-24": ""
+    },
+    "apply": {
+        "hours": [
+            {
+                "room": 6,
+                "text": "EBM教室 沒有借用時開放自主學習；21:00 到隔天 07:00 與星期日不開放使用。"
+            }
+        ],
+        "notes": [
+            "線上申請須在借用日 3 個上班日前提出（不含申請當天）；臨時借用請洽承辦人。",
+            "送出申請並點選確認信，只表示「申請已送出」；收到「核准通知信」才算借用完成。",
+            "模擬課程與 OSCE 考試的場地，由教學部業務承辦人統一安排，請直接洽詢承辦人。",
+            "教學空間以教學活動為優先；非教學用途的申請，會視空間使用情形審核。",
+            "遇院級重大活動需使用場地時，以院級活動為優先；已核准的借用如需調整，教學部會盡早通知。"
+        ],
+        "subs": [
+            3,
+            9,
+            10,
+            11,
+            12
+        ],
+        "contact": "陳怡卉小姐 分機12347，103820@tool.caaumed.org.tw",
+        "domains": [
+            "tool.caaumed.org.tw"
+        ],
+        "block": [
+            1,
+            2,
+            5,
+            6
+        ],
+        "earliest": "2026-12-08",
+        "contacts": {
+            "3": "傅憶如護理師 分機12354",
+            "6": "陳怡卉小姐 分機12347"
+        },
+        "lead": 3
+    },
+    "start": {
+        "editYear": 2027,
+        "month": 12,
+        "floor": {
+            "month": 1,
+            "year": 2027
+        },
+        "year": 2026
+    },
+    "env": "",
+    "eq": false,
+    "guide": "https://claude.ai/artifact/EMv1CAoVRPaK9VU4HSZmVX",
+    "ssn": "on"
+}
