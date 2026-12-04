@@ -11,7 +11,7 @@
           <p class="hero-desc">{{ t('modes.desc') }}</p>
         </div>
         <div class="hero-actions">
-          <button class="btn secondary sm" :disabled="loading" @click="loadData">
+          <button class="btn secondary sm" :disabled="loading" @click="loadData({ force: true })">
             {{ loading ? t('common.syncing') : t('common.sync') }}
           </button>
           <span v-if="publicData.rev === 'DEMO'" class="badge warn">{{ t('common.demoBadge') }}</span>
@@ -277,7 +277,7 @@
       :minLeadWorkdays="publicData.minLeadWorkdays"
       :initialSlot="modalSlot"
       @close="modalSlot = null"
-      @submitted="loadData"
+      @submitted="loadData({ force: true })"
     />
 
     <BookingDetailModal
@@ -291,14 +291,15 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { gasGet, getDemoPublicData } from '../services/api'
 import { addDaysLocal, formatLocalDate, getTodayStr } from '../utils/date'
 import BookingModal from '../components/BookingModal.vue'
 import BookingDetailModal from '../components/BookingDetailModal.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { useI18n } from '../composables/useI18n'
+import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
+const { publicData, loading, loadData } = usePublicData()
 
 const HOURS = Array.from({ length: 17 }, (_, i) => i + 7) // 07:00 - 23:00 (結束至 24:00)
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
@@ -326,20 +327,9 @@ const MODE_TABS = [
 
 const todayStr = getTodayStr()
 const activeMode = ref('wizard')
-const loading = ref(false)
 const showOfflineRooms = ref(false)
 const modalSlot = ref(null)
 const detailBooking = ref(null)
-
-const publicData = reactive({
-  rev: '-',
-  orgName: '某教學單位',
-  openMonthsCount: 3,
-  minLeadWorkdays: 3,
-  rooms: [],
-  bookings: [],
-  holidays: []
-})
 
 // 方式一狀態
 const wizard = reactive({
@@ -571,20 +561,6 @@ function confirmStripSelection(roomId) {
 
 function openApplyModal(slot) {
   modalSlot.value = { ...slot }
-}
-
-async function loadData() {
-  loading.value = true
-  try {
-    const data = await gasGet('getPublicData')
-    Object.assign(publicData, data)
-  } catch {
-    if (publicData.rooms.length === 0) {
-      Object.assign(publicData, getDemoPublicData())
-    }
-  } finally {
-    loading.value = false
-  }
 }
 
 onMounted(() => {

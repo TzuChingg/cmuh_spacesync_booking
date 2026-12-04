@@ -1,6 +1,6 @@
 <template>
   <div>
-    <LoadingSpinner v-if="loading" overlay />
+    <LoadingSpinner v-if="loading" modal />
 
     <!-- API 狀態與動作列 -->
     <div v-if="apiError" class="banner warn-banner">
@@ -44,7 +44,7 @@
       </div>
 
       <div class="right-actions">
-        <button class="btn secondary sm" :disabled="loading" @click="loadData">
+        <button class="btn secondary sm" :disabled="loading" @click="loadData({ force: true })">
           {{ loading ? t('common.syncing') : t('common.refresh') }}
         </button>
         <button class="btn" @click="openApplyModal()">{{ t('home.applyBtn') }}</button>
@@ -95,7 +95,7 @@
       :minLeadWorkdays="publicData.minLeadWorkdays"
       :initialSlot="modalSlot"
       @close="modalSlot = null"
-      @submitted="loadData"
+      @submitted="loadData({ force: true })"
     />
 
     <!-- 預約詳情彈窗 -->
@@ -109,8 +109,8 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
-import { gasGet, getDemoPublicData } from '../services/api'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { gasGet } from '../services/api'
 import { getTodayStr } from '../utils/date'
 import TodayStatusBar from '../components/TodayStatusBar.vue'
 import DateFirstTimeline from '../components/DateFirstTimeline.vue'
@@ -120,52 +120,18 @@ import BookingModal from '../components/BookingModal.vue'
 import BookingDetailModal from '../components/BookingDetailModal.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { useI18n } from '../composables/useI18n'
+import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
+const { publicData, loading, apiError, loadData, useDemoData } = usePublicData()
 
 const viewMode = ref('date')
 const showQuickSearch = ref(false)
 const selectedDate = ref(getTodayStr())
-const loading = ref(false)
-const apiError = ref('')
 const modalSlot = ref(null)
 const detailBooking = ref(null)
 
-const publicData = reactive({
-  rev: '-',
-  orgName: '某教學單位',
-  openMonthsCount: 3,
-  minLeadWorkdays: 3,
-  rooms: [],
-  bookings: [],
-  holidays: []
-})
-
 let pollTimer = null
-
-async function loadData(silent = false) {
-  if (!silent) {
-    loading.value = true
-  }
-  apiError.value = ''
-  try {
-    const data = await gasGet('getPublicData')
-    Object.assign(publicData, data)
-  } catch (err) {
-    apiError.value = err.message || '無法連線至 GAS API'
-    if (publicData.rooms.length === 0) {
-      useDemoData()
-    }
-  } finally {
-    if (!silent) {
-      loading.value = false
-    }
-  }
-}
-
-function useDemoData() {
-  Object.assign(publicData, getDemoPublicData())
-}
 
 function openApplyModal(slot = {}) {
   modalSlot.value = { date: selectedDate.value, ...slot }
@@ -177,7 +143,7 @@ onMounted(() => {
     try {
       const info = await gasGet('getRev')
       if (info.rev && info.rev !== publicData.rev && publicData.rev !== 'DEMO') {
-        loadData(true)
+        loadData({ silent: true, force: true })
       }
     } catch {
       // 忽略背景輪詢失敗
