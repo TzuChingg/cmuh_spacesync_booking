@@ -51,7 +51,7 @@ const messages = {
       applyBtn: '＋ 線上申請',
       legendApproved: '已核准借用',
       legendPending: '申請審核中',
-      legendSp: 'SP Room（限指定單位）',
+      legendSp: '專用空間（限指定單位）',
       metaInfo: '版本號：{rev} · 開放當月起 {months} 個月'
     },
     modes: {
@@ -183,7 +183,7 @@ const messages = {
       applyBtn: '＋ Book Space',
       legendApproved: 'Approved',
       legendPending: 'Pending Review',
-      legendSp: 'SP Room (Restricted)',
+      legendSp: 'Restricted Space',
       metaInfo: 'Rev: {rev} · Open {months} months ahead'
     },
     modes: {

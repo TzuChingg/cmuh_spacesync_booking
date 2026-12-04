@@ -1,19 +1,20 @@
 <template>
-  <div class="modal-backdrop" @click.self="$emit('close')">
+  <div class="modal-backdrop" @click.self="onBackdropClick">
+    <LoadingSpinner v-if="submitting" modal text="正在送出預約申請，請稍候..." />
     <div class="modal-panel">
       <div class="modal-head">
         <h2>線上空間借用申請</h2>
-        <button class="btn secondary sm" @click="$emit('close')">✕</button>
+        <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
       </div>
 
       <div v-if="doneResult" class="done-box">
-        <div class="badge ok">申請單已建立（待信箱確認）</div>
+        <div class="badge ok">✅ 預約申請已成功建立（待信箱確認）</div>
         <div class="apply-id">{{ doneResult.applyId }}</div>
         <p>請於 <strong>24 小時內</strong> 至您的信箱點擊確認連結，確認後方會進入審核並鎖定時段。</p>
         <div v-if="doneResult.keyRequired" class="key-alert">
           ⚠ 非上班時段提醒：本時段需提前向承辦單位領取鑰匙。
         </div>
-        <button class="btn" style="margin-top: 14px" @click="$emit('close')">完成</button>
+        <button class="btn" style="margin-top: 14px" @click="$emit('close')">我已記下編號，完成關閉</button>
       </div>
 
       <form v-else @submit.prevent="submit">
@@ -140,6 +141,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { gasPost } from '../services/api'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import LoadingSpinner from './LoadingSpinner.vue'
 
 const props = defineProps({
   rooms: { type: Array, required: true },
@@ -247,6 +249,11 @@ function selectAllAvailableSubs() {
 function applyPreset(start, end) {
   form.startHour = start
   form.endHour = end
+}
+
+function onBackdropClick() {
+  if (submitting.value || doneResult.value) return
+  emit('close')
 }
 
 function pad2(n) {

@@ -71,31 +71,36 @@ function seedDefaultRooms_(ss) {
   const subRooms = [];
   const openIds = [3, 9, 10, 11, 12];
   for (let i = 1; i <= 12; i++) {
-    subRooms.push({ id: i, label: 'OSCE ' + (i < 10 ? '0' + i : String(i)), open: openIds.indexOf(i) !== -1 });
+    subRooms.push({ id: i, label: '分組室 ' + (i < 10 ? '0' + i : String(i)), open: openIds.indexOf(i) !== -1 });
   }
   const subJson = JSON.stringify(subRooms);
 
+  const rows = [
+    ['R01', '大型階梯會議室 (78人)', 78, false, '[]', true, '', '', 1, true],
+    ['R02', '情境模擬室 A', 20, false, '[]', false, '', '', 2, true],
+    ['R03', '開放實作廣場', 40, false, '[]', false, '', '', 3, true],
+    ['R04_CLINIC', '分組評量教室', 36, true, subJson, true, '', '', 4, true],
+    ['R05', '第二中型會議室 (21人)', 21, false, '[]', true, '', '', 5, true],
+    ['R06_SP', '專用討論室 (8人)', 8, false, '[]', false, 'SP_ONLY', '', 6, true],
+    ['R07_EBM', '數位研討室 (30人)', 30, false, '[]', true, '', '', 7, true],
+    ['R08_EXT', '自主練習空間 (唯讀)', 15, false, '[]', false, 'READONLY_CAL', '', 8, true]
+  ];
+
   if (sheet.getLastRow() > 1) {
+    const nameById = {};
+    rows.forEach(function (item) { nameById[item[0]] = item; });
     const vals = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
     for (let r = 0; r < vals.length; r++) {
-      if (vals[r][0] === 'R04_CLINIC') {
-        sheet.getRange(r + 2, 2).setValue('OSCE');
-        sheet.getRange(r + 2, 5).setValue(subJson);
+      const def = nameById[vals[r][0]];
+      if (def) {
+        sheet.getRange(r + 2, 2).setValue(def[1]);
+        if (def[3]) {
+          sheet.getRange(r + 2, 5).setValue(def[4]);
+        }
       }
     }
     return;
   }
-
-  const rows = [
-    ['R01', '會議室一 (78人)', 78, false, '[]', true, '', '', 1, true],
-    ['R02', '模擬重症教室', 20, false, '[]', false, '', '', 2, true],
-    ['R03', 'OSCE 廣場', 40, false, '[]', false, '', '', 3, true],
-    ['R04_CLINIC', 'OSCE', 36, true, subJson, true, '', '', 4, true],
-    ['R05', '會議室二 (21人)', 21, false, '[]', true, '', '', 5, true],
-    ['R06_SP', 'SP Room (8)', 8, false, '[]', false, 'SP_ONLY', '', 6, true],
-    ['R07_EBM', 'EBM 教室 (30人)', 30, false, '[]', true, '', '', 7, true],
-    ['R08_EXT', '自主練習空間 (唯讀)', 15, false, '[]', false, 'READONLY_CAL', '', 8, true]
-  ];
 
   sheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
 }

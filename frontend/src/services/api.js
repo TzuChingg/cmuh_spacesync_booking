@@ -45,7 +45,7 @@ export function getDemoPublicData() {
   const today = getTodayStr();
   const subRooms = Array.from({ length: 12 }, (_, idx) => ({
     id: idx + 1,
-    label: `OSCE ${String(idx + 1).padStart(2, '0')}`,
+    label: `分組室 ${String(idx + 1).padStart(2, '0')}`,
     open: [3, 9, 10, 11, 12].includes(idx + 1)
   }));
 
@@ -55,13 +55,13 @@ export function getDemoPublicData() {
     openMonthsCount: 3,
     minLeadWorkdays: 3,
     rooms: [
-      { roomId: 'R01', name: '會議室一 (78人)', capacity: 78, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' },
-      { roomId: 'R02', name: '模擬重症教室', capacity: 20, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: '' },
-      { roomId: 'R03', name: 'OSCE 廣場', capacity: 40, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: '' },
-      { roomId: 'R04_CLINIC', name: 'OSCE', capacity: 36, hasSubRooms: true, subRoomsJson: JSON.stringify(subRooms), allowOnline: true, restrictedUnit: '' },
-      { roomId: 'R05', name: '會議室二 (21人)', capacity: 21, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' },
-      { roomId: 'R06_SP', name: 'SP Room (8)', capacity: 8, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: 'SP_ONLY' },
-      { roomId: 'R07_EBM', name: 'EBM 教室 (30人)', capacity: 30, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' }
+      { roomId: 'R01', name: '大型階梯會議室 (78人)', capacity: 78, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' },
+      { roomId: 'R02', name: '情境模擬室 A', capacity: 20, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: '' },
+      { roomId: 'R03', name: '開放實作廣場', capacity: 40, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: '' },
+      { roomId: 'R04_CLINIC', name: '分組評量教室', capacity: 36, hasSubRooms: true, subRoomsJson: JSON.stringify(subRooms), allowOnline: true, restrictedUnit: '' },
+      { roomId: 'R05', name: '第二中型會議室 (21人)', capacity: 21, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' },
+      { roomId: 'R06_SP', name: '專用討論室 (8人)', capacity: 8, hasSubRooms: false, subRoomsJson: '[]', allowOnline: false, restrictedUnit: 'SP_ONLY' },
+      { roomId: 'R07_EBM', name: '數位研討室 (30人)', capacity: 30, hasSubRooms: false, subRoomsJson: '[]', allowOnline: true, restrictedUnit: '' }
     ],
     bookings: [
       {
