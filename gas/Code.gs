@@ -62,6 +62,7 @@ function routePostAction_(action, payload, token) {
     case 'confirmApply': return withLock_(function () { return confirmApply_(payload); });
     case 'queryStatus': return queryStatus_(payload);
     case 'findApplies': return findApplies_(payload);
+    case 'lookupStaffProfile': return lookupStaffProfile_(payload);
     case 'requestCancel': return withLock_(function () { return requestCancel_(payload); });
     case 'confirmCancel': return withLock_(function () { return confirmCancel_(payload); });
     case 'login': return login_(payload);
@@ -218,9 +219,9 @@ function submitApply_(payload) {
     endHour: Number(payload.endHour),
     title: String(payload.title).trim(),
     unit: String(payload.unit).trim(),
-    borrowerName: String(payload.borrowerName).trim(),
-    empId: String(payload.empId || staff.empId || '').trim(),
-    email: String(payload.email).trim().toLowerCase(),
+    borrowerName: String(staff.name || payload.borrowerName || '').trim(),
+    empId: String(staff.empId || payload.empId || '').trim(),
+    email: String(staff.email || payload.email).trim().toLowerCase(),
     phone: String(payload.phone || '').trim(),
     attendees: Number(payload.attendees || 0),
     note: String(payload.note || '').trim(),
@@ -767,8 +768,8 @@ function dailyCleanupJob() {
 // ============================================================================
 
 function validateBookingInput_(p) {
-  if (!p.roomId || !p.date || !p.title || !p.unit || !p.borrowerName) {
-    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱、單位或借用人）。');
+  if (!p.roomId || !p.date || !p.title || !p.unit || !String(p.phone || '').trim()) {
+    throw createError_('VALIDATION_ERROR', '缺少必填欄位（空間、日期、活動名稱、單位或聯絡分機）。');
   }
   const sh = Number(p.startHour);
   const eh = Number(p.endHour);
@@ -978,6 +979,33 @@ function withLock_(fn) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function lookupStaffProfile_(payload) {
+  const staff = findActiveStaffByEmail_(payload.email);
+  if (!staff) {
+    throw createError_('STAFF_EMAIL_REQUIRED', '僅限內部人員申請，查無此內部人員信箱（請確認是否輸入正確）。');
+  }
+
+  const targetEmail = String(staff.email || '').trim().toLowerCase();
+  const rows = getSheetRows_('Bookings');
+  let lastUnit = '';
+  let lastPhone = '';
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i].email || '').trim().toLowerCase() === targetEmail) {
+      if (!lastUnit && rows[i].unit) lastUnit = String(rows[i].unit).trim();
+      if (!lastPhone && rows[i].phone) lastPhone = String(rows[i].phone).trim();
+      if (lastUnit && lastPhone) break;
+    }
+  }
+
+  return {
+    empId: staff.empId,
+    name: staff.name,
+    email: staff.email,
+    lastUnit: lastUnit,
+    lastPhone: lastPhone
+  };
 }
 
 function findActiveStaffByEmail_(email) {

@@ -92,6 +92,25 @@
           ⚠ 非上班時段鑰匙提醒：您選擇的日期或時段（假日、07:00 起或 17:00 後結束）需提前申請領取鑰匙。
         </div>
 
+        <div class="fld" style="margin-bottom: 10px">
+          <label>內部人員信箱 * <span class="lead-hint">(姓名與員編將依信箱自動由系統帶入)</span></label>
+          <div class="email-lookup-row">
+            <input v-model="form.email" type="email" class="input" required placeholder="例：e1001@example.com" />
+            <button
+              type="button"
+              class="btn secondary sm"
+              :disabled="lookingUp || !form.email.trim()"
+              @click="lookupProfile"
+            >
+              {{ lookingUp ? '查詢中...' : '帶入上次單位與分機' }}
+            </button>
+          </div>
+          <div v-if="staffInfo" class="staff-verified">
+            ✓ 內部人員：<strong>{{ staffInfo.name }}</strong>（{{ staffInfo.empId }}）
+            <span v-if="lookupMsg">· {{ lookupMsg }}</span>
+          </div>
+        </div>
+
         <div class="form-grid">
           <div class="fld">
             <label>活動名稱 *</label>
@@ -102,20 +121,8 @@
             <input v-model="form.unit" type="text" class="input" required placeholder="例：某教學單位" />
           </div>
           <div class="fld">
-            <label>借用人姓名 *</label>
-            <input v-model="form.borrowerName" type="text" class="input" required />
-          </div>
-          <div class="fld">
-            <label>員工編號</label>
-            <input v-model="form.empId" type="text" class="input" />
-          </div>
-          <div class="fld">
-            <label>內部人員信箱 *</label>
-            <input v-model="form.email" type="email" class="input" required placeholder="例：e1001@example.com" />
-          </div>
-          <div class="fld">
-            <label>聯絡電話 / 分機</label>
-            <input v-model="form.phone" type="text" class="input" />
+            <label>聯絡電話 / 分機 *</label>
+            <input v-model="form.phone" type="text" class="input" required placeholder="例：2101 或 0912-345678" />
           </div>
         </div>
 
@@ -175,10 +182,6 @@ const earliestDate = computed(() => {
   return addDaysLocal(cursor, 1)
 })
 
-const cachedUser = (() => {
-  try { return JSON.parse(localStorage.getItem('ss_apply_profile') || '{}') } catch { return {} }
-})()
-
 const form = reactive({
   roomId: props.initialSlot.roomId || onlineRooms.value[0]?.roomId || '',
   date: props.initialSlot.date && props.initialSlot.date >= earliestDate.value ? props.initialSlot.date : earliestDate.value,
@@ -186,13 +189,15 @@ const form = reactive({
   endHour: props.initialSlot.endHour || 11,
   subRooms: [...(props.initialSlot.subRooms || [])],
   title: '',
-  unit: cachedUser.unit || '',
-  borrowerName: cachedUser.borrowerName || '',
-  empId: cachedUser.empId || '',
-  email: cachedUser.email || '',
-  phone: cachedUser.phone || '',
+  unit: '',
+  email: '',
+  phone: '',
   note: ''
 })
+
+const lookingUp = ref(false)
+const staffInfo = ref(null)
+const lookupMsg = ref('')
 
 watch(() => form.startHour, (sh) => {
   if (form.endHour <= sh) form.endHour = Math.min(24, sh + 1)
@@ -266,15 +271,38 @@ function toggleSub(id) {
   else form.subRooms.splice(idx, 1)
 }
 
+async function lookupProfile() {
+  errorMsg.value = ''
+  lookupMsg.value = ''
+  staffInfo.value = null
+  const targetEmail = form.email.trim()
+  if (!targetEmail) return
+
+  lookingUp.value = true
+  try {
+    const res = await gasPost('lookupStaffProfile', { email: targetEmail })
+    staffInfo.value = res
+    if (res.lastUnit) form.unit = res.lastUnit
+    if (res.lastPhone) form.phone = res.lastPhone
+    lookupMsg.value = (res.lastUnit || res.lastPhone)
+      ? '已帶入上次填寫的單位與分機'
+      : '尚無歷史預約紀錄，請填寫單位與分機'
+  } catch (err) {
+    errorMsg.value = err.message || '查無此內部人員信箱'
+  } finally {
+    lookingUp.value = false
+  }
+}
+
 function resetForm() {
   form.title = ''
   form.unit = ''
-  form.borrowerName = ''
-  form.empId = ''
   form.email = ''
   form.phone = ''
   form.note = ''
   form.subRooms = []
+  staffInfo.value = null
+  lookupMsg.value = ''
   localStorage.removeItem('ss_apply_profile')
 }
 
@@ -314,6 +342,22 @@ async function submit() {
   font-weight: 400;
   font-size: 12px;
   color: var(--accent);
+}
+.email-lookup-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.email-lookup-row .input {
+  flex: 1;
+}
+.email-lookup-row .btn {
+  white-space: nowrap;
+}
+.staff-verified {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ok);
 }
 .preset-row {
   display: flex;
