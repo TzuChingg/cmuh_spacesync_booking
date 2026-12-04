@@ -497,13 +497,12 @@ function cancelDrag() {
   color: var(--ink-soft);
 }
 .timeline-wrap {
-  overflow-x: auto;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
 .timeline-table {
   width: 100%;
-  min-width: 1120px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -516,9 +515,32 @@ th, td {
   font-size: 12.5px;
 }
 thead th {
+  position: sticky;
+  top: var(--topbar-height, 73px);
+  z-index: 20;
   background: var(--surface-elevated);
   color: var(--accent);
   font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+thead th:first-child {
+  border-top-left-radius: 7px;
+}
+thead th:last-child {
+  border-top-right-radius: 7px;
+}
+@media (max-width: 1199px) {
+  .timeline-wrap {
+    overflow: auto;
+    max-height: 72vh;
+  }
+  .timeline-table {
+    min-width: 1120px;
+  }
+  thead th {
+    top: 0;
+    z-index: 5;
+  }
 }
 .date-divider-cell {
   text-align: left;
@@ -545,7 +567,7 @@ thead th {
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.6);
 }
 thead .sticky-col {
-  z-index: 4;
+  z-index: 21;
   background: var(--surface-elevated);
 }
 .expand-btn {

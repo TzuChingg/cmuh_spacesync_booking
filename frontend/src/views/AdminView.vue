@@ -67,17 +67,19 @@
               <option v-for="r in roomsList" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
             </select>
             <input v-model="newBk.date" type="date" class="input sm-w" required />
-            <select v-model.number="newBk.startHour" class="select sm-w" aria-label="開始時間">
-              <option v-for="h in HOURS" :key="h" :value="h">{{ pad2(h) }}:00</option>
+            <select v-model="newBk.startHour" class="select sm-w" aria-label="開始時間">
+              <option :value="null" disabled>開始時間</option>
+              <option v-for="h in HOURS" :key="h" :value="h" :disabled="!getHourStatus(h).clickable">{{ pad2(h) }}:00</option>
             </select>
             <span>～</span>
-            <select v-model.number="newBk.endHour" class="select sm-w" aria-label="結束時間">
-              <option v-for="h in endHoursOptions" :key="h" :value="h">{{ pad2(h) }}:00</option>
+            <select v-model="newBk.endHour" class="select sm-w" aria-label="結束時間" :disabled="!Number.isInteger(newBk.startHour)">
+              <option :value="null" disabled>結束時間</option>
+              <option v-for="h in endHoursOptions" :key="h" :value="h" :disabled="isEndHourDisabled(h)">{{ pad2(h) }}:00</option>
             </select>
             <input v-model="newBk.title" type="text" class="input md-w" placeholder="活動名稱" required />
             <input v-model="newBk.unit" type="text" class="input sm-w" placeholder="單位" required />
             <input v-model="newBk.borrowerName" type="text" class="input sm-w" placeholder="借用人" required />
-            <button class="btn sm" type="submit" :disabled="loading">＋ 直接登記</button>
+            <button class="btn sm" type="submit" :disabled="!canSubmitDirectBooking">＋ 直接登記</button>
           </div>
 
           <!-- 當日空間即時狀態條（07:00-23:00） -->
@@ -101,7 +103,7 @@
                 class="ah-cell"
                 :class="[
                   'st-' + getHourStatus(h).type,
-                  { 'is-picked': h >= newBk.startHour && h < newBk.endHour }
+                  { 'is-picked': hasScheduleTimePicked && h >= newBk.startHour && h < newBk.endHour }
                 ]"
                 :disabled="!getHourStatus(h).clickable"
                 :title="getHourStatus(h).title || ''"
@@ -110,6 +112,9 @@
                 <span class="ah-hour">{{ pad2(h) }}</span>
                 <span class="ah-lbl">{{ getHourStatus(h).label }}</span>
               </button>
+            </div>
+            <div v-if="hasScheduleSlotConflict" class="muted" style="color: var(--danger); margin-top: 6px; font-weight: 700">
+              所選時段包含已借出、審核中或休館時段，請重新點選可用時段。
             </div>
           </div>
 
@@ -284,17 +289,44 @@ const stripAnchorHour = ref(null)
 const newBk = reactive({
   roomId: 'R01',
   date: getTodayStr(),
-  startHour: 9,
-  endHour: 11,
+  startHour: null,
+  endHour: null,
   subRooms: [],
   title: '',
   unit: '',
   borrowerName: ''
 })
 
-const endHoursOptions = computed(() =>
-  Array.from({ length: 24 - newBk.startHour }, (_, i) => newBk.startHour + i + 1)
+const endHoursOptions = computed(() => {
+  if (!Number.isInteger(newBk.startHour)) return []
+  return Array.from({ length: 24 - newBk.startHour }, (_, i) => newBk.startHour + i + 1)
+})
+
+const hasScheduleTimePicked = computed(() =>
+  Number.isInteger(newBk.startHour) &&
+  Number.isInteger(newBk.endHour) &&
+  newBk.endHour > newBk.startHour
 )
+
+const hasScheduleSlotConflict = computed(() => {
+  if (!hasScheduleTimePicked.value) return false
+  for (let h = newBk.startHour; h < newBk.endHour; h++) {
+    if (!getHourStatus(h).clickable) return true
+  }
+  return false
+})
+
+const canSubmitDirectBooking = computed(() => {
+  if (loading.value || !hasScheduleTimePicked.value || hasScheduleSlotConflict.value) return false
+  if (
+    selectedScheduleRoom.value?.hasSubRooms &&
+    parsedScheduleSubRooms.value.length > 0 &&
+    occupiedScheduleSubIds.value.size >= parsedScheduleSubRooms.value.length
+  ) {
+    return false
+  }
+  return true
+})
 
 const selectedScheduleRoom = computed(() =>
   roomsList.value.find((r) => r.roomId === newBk.roomId) || null
@@ -310,7 +342,7 @@ const parsedScheduleSubRooms = computed(() => {
 
 const occupiedScheduleSubIds = computed(() => {
   const ids = new Set()
-  if (!selectedScheduleRoom.value?.hasSubRooms) return ids
+  if (!selectedScheduleRoom.value?.hasSubRooms || !hasScheduleTimePicked.value) return ids
   bookingsList.value.forEach((b) => {
     if (
       b.roomId === newBk.roomId &&
@@ -327,15 +359,26 @@ const occupiedScheduleSubIds = computed(() => {
 })
 
 watch(() => newBk.startHour, (sh) => {
-  if (newBk.endHour <= sh) newBk.endHour = Math.min(24, sh + 1)
+  if (!Number.isInteger(sh)) {
+    newBk.endHour = null
+    return
+  }
+  if (!Number.isInteger(newBk.endHour) || newBk.endHour <= sh) {
+    newBk.endHour = Math.min(24, sh + 1)
+  }
 })
 
 watch(() => newBk.roomId, () => {
+  newBk.startHour = null
+  newBk.endHour = null
   newBk.subRooms = []
   stripAnchorHour.value = null
 })
 
 watch(() => newBk.date, () => {
+  newBk.startHour = null
+  newBk.endHour = null
+  newBk.subRooms = []
   stripAnchorHour.value = null
 })
 
@@ -561,6 +604,14 @@ function getHourStatus(hour) {
   return { type: 'approved', label: hits[0].title.slice(0, 4), clickable: false, title: `${hits[0].title}（已核准）` }
 }
 
+function isEndHourDisabled(endH) {
+  if (!Number.isInteger(newBk.startHour)) return true
+  for (let h = newBk.startHour; h < endH; h++) {
+    if (!getHourStatus(h).clickable) return true
+  }
+  return false
+}
+
 function onAdminHourClick(hour) {
   if (!getHourStatus(hour).clickable) return
   if (stripAnchorHour.value === null) {
@@ -613,6 +664,14 @@ async function loadSchedule() {
 
 async function createDirectBooking() {
   clearAlerts()
+  if (!hasScheduleTimePicked.value) {
+    errMsg.value = '請先選擇借用時段。'
+    return
+  }
+  if (hasScheduleSlotConflict.value) {
+    errMsg.value = '所選時段包含已借出、審核中或休館時段，請重新選擇。'
+    return
+  }
   if (selectedScheduleRoom.value?.hasSubRooms && newBk.subRooms.length === 0) {
     errMsg.value = '請至少選擇一間開放且尚未被借用的子空間。'
     return
@@ -622,6 +681,8 @@ async function createDirectBooking() {
       await gasPost('saveBooking', { ...newBk }, token.value)
       msg.value = `已直接登記「${newBk.title}」`
       newBk.title = ''
+      newBk.startHour = null
+      newBk.endHour = null
       newBk.subRooms = []
       stripAnchorHour.value = null
       await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])

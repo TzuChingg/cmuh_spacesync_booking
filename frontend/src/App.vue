@@ -1,6 +1,6 @@
 <template>
-  <div class="app-shell" :style="{ zoom: fontScale }">
-    <header class="topbar">
+  <div class="app-shell" :style="{ zoom: fontScale, '--topbar-height': `${topbarHeight}px` }">
+    <header ref="topbarRef" class="topbar">
       <div class="brand-group">
         <div class="eyebrow">{{ t('app.eyebrow') }}</div>
         <h1 class="brand-title">{{ t('app.title') }}</h1>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useTheme } from './composables/useTheme'
 import { useI18n } from './composables/useI18n'
 
@@ -52,6 +52,30 @@ const themeLabel = computed(() => {
 
 const saved = Number(localStorage.getItem('ss_font_scale') || 1)
 const fontScale = ref(saved >= 0.8 && saved <= 1.4 ? saved : 1)
+const topbarRef = ref(null)
+const topbarHeight = ref(73)
+let topbarObserver = null
+
+function updateTopbarHeight() {
+  if (topbarRef.value) {
+    topbarHeight.value = topbarRef.value.offsetHeight || 73
+  }
+}
+
+onMounted(() => {
+  updateTopbarHeight()
+  if (typeof ResizeObserver !== 'undefined' && topbarRef.value) {
+    topbarObserver = new ResizeObserver(updateTopbarHeight)
+    topbarObserver.observe(topbarRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (topbarObserver) {
+    topbarObserver.disconnect()
+    topbarObserver = null
+  }
+})
 
 function adjustFont(delta) {
   const next = Math.min(1.4, Math.max(0.8, Number((fontScale.value + delta).toFixed(1))))
