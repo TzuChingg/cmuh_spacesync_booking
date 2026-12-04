@@ -52,15 +52,23 @@
                   v-if="cellInfo(day.date, h).booking"
                   :rowspan="cellInfo(day.date, h).rowspan"
                   class="week-cell bk-merged"
-                  :class="cellInfo(day.date, h).booking.status === 'PENDING' ? 'pending-stripe' : 'bk-approved'"
+                  :class="{
+                    'pending-stripe': cellInfo(day.date, h).hasPending || cellInfo(day.date, h).booking.status === 'PENDING',
+                    'bk-approved': !(cellInfo(day.date, h).hasPending || cellInfo(day.date, h).booking.status === 'PENDING') && !cellInfo(day.date, h).hasMine && activeRoom?.restrictedUnit !== 'SP_ONLY',
+                    'sp-cell': activeRoom?.restrictedUnit === 'SP_ONLY' && !cellInfo(day.date, h).hasMine && !(cellInfo(day.date, h).hasPending || cellInfo(day.date, h).booking.status === 'PENDING'),
+                    'my-cell': cellInfo(day.date, h).hasMine
+                  }"
                   @click="$emit('view-booking', cellInfo(day.date, h).booking)"
                 >
                   <div class="wk-title">
+                    <span v-if="cellInfo(day.date, h).overlapCount > 1" class="multi-badge">
+                      {{ t('timeline.multiBadge', { count: cellInfo(day.date, h).overlapCount }) }}
+                    </span>
                     {{ cellInfo(day.date, h).booking.title }}
                     <span v-if="cellInfo(day.date, h).booking.status === 'PENDING'">{{ t('timeline.pendingTag') }}</span>
                   </div>
                   <div class="wk-meta">
-                    {{ pad2(cellInfo(day.date, h).booking.startHour) }}:00-{{ pad2(cellInfo(day.date, h).booking.endHour) }}:00
+                    {{ cellInfo(day.date, h).booking.unit }} · {{ cellInfo(day.date, h).booking.borrowerName }}
                   </div>
                 </td>
                 <td
@@ -160,12 +168,35 @@ function dayBookings(dateStr) {
 
 function cellInfo(dateStr, hour) {
   const list = dayBookings(dateStr)
-  const match = list.find((b) => b.startHour <= hour && b.endHour > hour)
-  if (!match) return { render: true, booking: null, rowspan: 1 }
-  if (match.startHour === hour) {
-    return { render: true, booking: match, rowspan: Math.min(24, match.endHour) - hour }
+  const matches = list.filter((b) => b.startHour <= hour && b.endHour > hour)
+  if (matches.length === 0) return { render: true, booking: null, rowspan: 1, overlapCount: 0, hasPending: false, hasMine: false }
+
+  const prevMatches = hour > 7 ? list.filter((b) => b.startHour <= hour - 1 && b.endHour > hour - 1) : []
+  const sameSet =
+    prevMatches.length === matches.length &&
+    matches.every((m, idx) => prevMatches[idx]?.bookingId === m.bookingId)
+  if (sameSet) {
+    return { render: false, booking: null, rowspan: 1, overlapCount: 0, hasPending: false, hasMine: false }
   }
-  return { render: false, booking: null, rowspan: 1 }
+
+  let nextChange = 24
+  matches.forEach((m) => {
+    if (m.endHour > hour && m.endHour < nextChange) nextChange = m.endHour
+  })
+  list.forEach((b) => {
+    if (b.startHour > hour && b.startHour < nextChange) nextChange = b.startHour
+  })
+  const pendingMatch = matches.find((m) => m.status === 'PENDING')
+  const myMatch = matches.find((m) => myBookingIds.value.has(m.bookingId))
+  const displayBooking = myMatch || pendingMatch || matches[0]
+  return {
+    render: true,
+    booking: displayBooking,
+    rowspan: Math.max(1, nextChange - hour),
+    overlapCount: matches.length,
+    hasPending: matches.some((m) => m.status === 'PENDING'),
+    hasMine: matches.some((m) => myBookingIds.value.has(m.bookingId))
+  }
 }
 
 function closedReasonAt(roomId, dateStr, hour) {
@@ -179,7 +210,7 @@ function closedReasonAt(roomId, dateStr, hour) {
   return hit ? (hit.reason || t('week.closedMini')) : ''
 }
 
-const { isScheduler: isStaffMode } = useAuth()
+const { isScheduler: isStaffMode, myBookingIds } = useAuth()
 
 function handleEmptyClick(dateStr, hour) {
   if (!(isStaffMode.value || activeRoom.value?.allowOnline)) return
@@ -280,6 +311,27 @@ thead th.weekend {
 .bk-approved {
   background: var(--booked-bg);
   color: var(--booked-ink);
+}
+.bk-merged.sp-cell {
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+}
+.bk-merged.my-cell:not(.pending-stripe) {
+  background: var(--my-bg);
+  color: var(--my-ink);
+}
+.bk-merged.my-cell.pending-stripe {
+  box-shadow: inset 4px 0 0 var(--my-line);
+}
+.multi-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 4px;
+  margin-right: 4px;
 }
 .wk-title {
   font-size: 12px;

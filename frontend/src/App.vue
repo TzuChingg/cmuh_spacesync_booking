@@ -10,7 +10,6 @@
         <template v-if="isLoggedIn">
           <router-link to="/" class="nav-link" active-class="active">{{ t('app.navHome') }}</router-link>
           <router-link to="/status" class="nav-link" active-class="active">{{ t('app.navStatus') }}</router-link>
-          <router-link to="/profile" class="nav-link" active-class="active">{{ t('app.navProfile') }}</router-link>
           <router-link v-if="isScheduler" to="/admin" class="nav-link" active-class="active">{{ t('app.navAdmin') }}</router-link>
         </template>
         <button class="btn secondary sm" @click="cycleTheme" :title="themeLabel">
@@ -24,10 +23,35 @@
           <span class="fs-label">{{ Math.round(fontScale * 100) }}%</span>
           <button class="btn secondary sm" @click="adjustFont(0.1)">A+</button>
         </div>
-        <template v-if="isLoggedIn">
-          <span class="user-pill">{{ user?.name }} ({{ roleLabel }})</span>
-          <button class="btn danger sm" @click="handleLogout">{{ t('auth.logoutBtn') }}</button>
-        </template>
+        <div v-if="isLoggedIn" ref="userMenuRef" class="user-menu-wrap">
+          <button
+            type="button"
+            class="user-avatar-btn"
+            :aria-expanded="userMenuOpen"
+            @click="userMenuOpen = !userMenuOpen"
+          >
+            <span class="avatar-circle">{{ avatarInitial }}</span>
+            <span class="greeting-text">{{ t('app.greeting', { name: user?.name || user?.empId || '' }) }}</span>
+            <span class="caret">▾</span>
+          </button>
+
+          <div v-if="userMenuOpen" class="user-dropdown">
+            <div class="ud-header">
+              <div class="ud-name">{{ user?.name }} <span class="ud-emp">({{ user?.empId }})</span></div>
+              <div class="ud-meta">{{ roleLabel }}<template v-if="user?.unit"> · {{ user.unit }}</template></div>
+            </div>
+            <button type="button" class="ud-item" @click="goProfile('info')">
+              👤 {{ t('profile.infoTab') }}
+            </button>
+            <button type="button" class="ud-item" @click="goProfile('password')">
+              🔑 {{ t('profile.passwordTab') }}
+            </button>
+            <div class="ud-divider"></div>
+            <button type="button" class="ud-item ud-danger" @click="handleLogout">
+              🚪 {{ t('auth.logoutBtn') }}
+            </button>
+          </div>
+        </div>
       </nav>
     </header>
 
@@ -81,6 +105,13 @@ const loginEmpId = ref('')
 const loginPassword = ref('')
 const loginError = ref('')
 const loggingIn = ref(false)
+const userMenuOpen = ref(false)
+const userMenuRef = ref(null)
+
+const avatarInitial = computed(() => {
+  const n = String(user.value?.name || user.value?.empId || '?').trim()
+  return n ? n.slice(0, 1).toUpperCase() : '?'
+})
 
 const roleLabel = computed(() => {
   const map = {
@@ -91,6 +122,17 @@ const roleLabel = computed(() => {
   }
   return map[user.value?.role] || user.value?.role || ''
 })
+
+function goProfile(tabName) {
+  userMenuOpen.value = false
+  router.push({ path: '/profile', query: { tab: tabName } })
+}
+
+function handleDocClick(e) {
+  if (userMenuOpen.value && userMenuRef.value && !userMenuRef.value.contains(e.target)) {
+    userMenuOpen.value = false
+  }
+}
 
 async function submitGlobalLogin() {
   loginError.value = ''
@@ -106,6 +148,7 @@ async function submitGlobalLogin() {
 }
 
 async function handleLogout() {
+  userMenuOpen.value = false
   await logout()
   router.push('/')
 }
@@ -137,6 +180,9 @@ function updateTopbarHeight() {
 onMounted(() => {
   updateTopbarHeight()
   verifySession()
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', handleDocClick)
+  }
   if (typeof ResizeObserver !== 'undefined' && topbarRef.value) {
     topbarObserver = new ResizeObserver(updateTopbarHeight)
     topbarObserver.observe(topbarRef.value)
@@ -144,6 +190,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('click', handleDocClick)
+  }
   if (topbarObserver) {
     topbarObserver.disconnect()
     topbarObserver = null
@@ -217,14 +266,98 @@ function adjustFont(delta) {
   min-width: 40px;
   text-align: center;
 }
-.user-pill {
+.user-menu-wrap {
+  position: relative;
+}
+.user-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-elevated);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: var(--surface-elevated);
+  cursor: pointer;
+}
+.user-avatar-btn:hover {
+  border-color: var(--accent);
+}
+.avatar-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.greeting-text {
+  white-space: nowrap;
+}
+.caret {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 210px;
+  background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  padding: 6px;
+  z-index: 120;
+}
+.ud-header {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.ud-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ud-emp {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.ud-meta {
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.ud-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ud-item:hover {
+  background: var(--surface-elevated);
+}
+.ud-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+.ud-danger {
+  color: var(--danger);
 }
 .global-login-card {
   max-width: 440px;

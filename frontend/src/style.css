@@ -19,6 +19,9 @@
   --sp-bg: #361d31;
   --sp-line: #8c4f7e;
   --sp-ink: #f4c7ea;
+  --my-bg: #173c2e;
+  --my-line: #34d399;
+  --my-ink: #d1fae5;
   --disabled-bg: #15181e;
   --disabled-stripe: #232833;
 }
@@ -44,6 +47,9 @@
   --sp-bg: #fae8ff;
   --sp-line: #a21caf;
   --sp-ink: #701a75;
+  --my-bg: #dcfce7;
+  --my-line: #16a34a;
+  --my-ink: #14532d;
   --disabled-bg: #eef1f5;
   --disabled-stripe: #dfe4ec;
 }

@@ -310,7 +310,7 @@ import { useI18n } from '../composables/useI18n'
 import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
-const { token, user, isScheduler, isAdmin, logout } = useAuth()
+const { token, user, isScheduler, isAdmin, logout, refreshMyBookingIds } = useAuth()
 const { publicData, loadData } = usePublicData()
 const loading = ref(false)
 const loadingText = ref('')
@@ -692,7 +692,7 @@ async function createDirectBooking() {
       newBk.endHour = null
       newBk.subRooms = []
       stripAnchorHour.value = null
-      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+      await Promise.all([loadSchedule(), loadData({ silent: true, force: true }), refreshMyBookingIds()])
     } catch (err) {
       errMsg.value = err.message
     }
@@ -705,7 +705,7 @@ async function toggleUnused(bk) {
     try {
       await gasPost('markUnused', { bookingId: bk.bookingId, isUnused: !bk.isUnused }, token.value)
       msg.value = t('admin.msgStatusUpdated')
-      await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+      await Promise.all([loadSchedule(), loadData({ silent: true, force: true }), refreshMyBookingIds()])
     } catch (err) {
       errMsg.value = err.message
     }
@@ -888,7 +888,7 @@ async function submitActionModal() {
       try {
         await gasPost('deleteBooking', { bookingId: target.bookingId }, token.value)
         msg.value = t('admin.msgMovedToTrash')
-        await Promise.all([loadSchedule(), loadData({ silent: true, force: true })])
+        await Promise.all([loadSchedule(), loadData({ silent: true, force: true }), refreshMyBookingIds()])
       } catch (err) {
         errMsg.value = err.message
       }

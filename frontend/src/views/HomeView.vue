@@ -74,6 +74,7 @@
     <!-- 圖例 -->
     <div class="legend-bar">
       <span><i class="sw sw-approved"></i> {{ t('home.legendApproved') }}</span>
+      <span><i class="sw sw-mine"></i> {{ t('home.legendMine') }}</span>
       <span><i class="sw sw-pending pending-stripe"></i> {{ t('home.legendPending') }}</span>
       <span><i class="sw sw-sp"></i> {{ t('home.legendSp') }}</span>
       <span class="muted">{{ t('home.metaInfo', { rev: publicData.rev, months: publicData.openMonthsCount }) }}</span>
@@ -252,6 +253,7 @@ onUnmounted(() => {
   margin-right: 4px;
 }
 .sw-approved { background: var(--booked-bg); border: 1px solid var(--booked-line); }
+.sw-mine { background: var(--my-bg); border: 1px solid var(--my-line); }
 .sw-sp { background: var(--sp-bg); border: 1px solid var(--sp-line); }
 .muted { color: var(--ink-soft); margin-left: auto; font-size: 12.5px; }
 </style>

@@ -72,16 +72,21 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { gasPost } from '../services/api'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
+const route = useRoute()
 const { t } = useI18n()
 const { token, user } = useAuth()
 
-const tab = ref('info')
+const tab = ref(route.query.tab === 'password' ? 'password' : 'info')
+watch(() => route.query.tab, (val) => {
+  tab.value = val === 'password' ? 'password' : 'info'
+})
 const loading = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')

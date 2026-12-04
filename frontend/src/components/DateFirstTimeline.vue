@@ -89,7 +89,8 @@
                     class="bk-cell"
                     :class="{
                       'pending-stripe': cell.hasPending || cell.booking.status === 'PENDING',
-                      'sp-cell': room.restrictedUnit === 'SP_ONLY'
+                      'sp-cell': room.restrictedUnit === 'SP_ONLY',
+                      'my-cell': cell.hasMine
                     }"
                     @click="handleBookingCellClick(dInfo.date, room, cell)"
                   >
@@ -130,7 +131,10 @@
                       v-if="cell.booking"
                       :colspan="cell.span"
                       class="bk-cell"
-                      :class="{ 'pending-stripe': cell.hasPending || cell.booking.status === 'PENDING' }"
+                      :class="{
+                        'pending-stripe': cell.hasPending || cell.booking.status === 'PENDING',
+                        'my-cell': cell.hasMine
+                      }"
                       @click="$emit('view-booking', cell.booking)"
                     >
                       <div class="bk-title">
@@ -226,7 +230,7 @@ const props = defineProps({
   minLeadWorkdays: { type: Number, default: 0 }
 })
 
-const { isScheduler: isStaffMode } = useAuth()
+const { isScheduler: isStaffMode, myBookingIds } = useAuth()
 
 function isLeadLocked(dateStr) {
   if (isStaffMode.value) return false
@@ -389,6 +393,7 @@ function buildRowCells(dateStr, roomId, subRoomId) {
         key: `${dateStr}-${h}-bk-${displayBooking.bookingId}`,
         booking: displayBooking,
         hasPending: matches.some((m) => m.status === 'PENDING'),
+        hasMine: matches.some((m) => myBookingIds.value.has(m.bookingId)),
         overlapCount: matches.length,
         span,
         hour: h
@@ -656,6 +661,14 @@ thead .sticky-col {
   background: var(--sp-bg);
   border-color: var(--sp-line);
   color: var(--sp-ink);
+}
+.bk-cell.my-cell:not(.pending-stripe) {
+  background: var(--my-bg);
+  border-color: var(--my-line);
+  color: var(--my-ink);
+}
+.bk-cell.my-cell.pending-stripe {
+  box-shadow: inset 4px 0 0 var(--my-line);
 }
 .multi-badge {
   display: inline-block;

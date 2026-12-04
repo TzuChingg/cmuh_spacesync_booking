@@ -18,7 +18,8 @@ const messages = {
       themeLight: '淺色模式',
       themeDark: '深色模式',
       langLabel: 'EN',
-      fontScaleLabel: '字級縮放'
+      fontScaleLabel: '字級縮放',
+      greeting: '{name} 您好'
     },
     common: {
       loading: '資料載入中，請稍候...',
@@ -70,6 +71,7 @@ const messages = {
       ruleLead: '🔒 線上申請需提前 {days} 天（{date} 起開放預約），近期臨時借用請電洽管理單位{ext}',
       ruleOpen: '📅 開放當日及未來時段線上申請',
       legendApproved: '已核准借用',
+      legendMine: '我的預約',
       legendPending: '申請審核中',
       legendSp: '專用空間（限指定單位）',
       metaInfo: '版本號：{rev} · 開放當月起 {months} 個月'
@@ -441,7 +443,8 @@ const messages = {
       themeLight: 'Light',
       themeDark: 'Dark',
       langLabel: '中文',
-      fontScaleLabel: 'Font size'
+      fontScaleLabel: 'Font size',
+      greeting: 'Hi, {name}'
     },
     common: {
       loading: 'Loading data, please wait...',
@@ -493,6 +496,7 @@ const messages = {
       ruleLead: '🔒 Book at least {days} day(s) ahead (open from {date}). For urgent requests, contact{ext}',
       ruleOpen: '📅 Same-day and future online booking available',
       legendApproved: 'Approved',
+      legendMine: 'My Bookings',
       legendPending: 'Pending Review',
       legendSp: 'Restricted Space',
       metaInfo: 'Rev: {rev} · Open {months} months ahead'
