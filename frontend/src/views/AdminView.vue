@@ -2,17 +2,9 @@
   <div>
     <LoadingSpinner v-if="loading" modal :text="loadingText" />
 
-    <!-- 未登入畫面 -->
-    <section v-if="!user" class="card login-box">
-      <h2>{{ t('admin.loginTitle') }}</h2>
-      <form class="form-col" @submit.prevent="login">
-        <label>{{ t('admin.empId') }}</label>
-        <input v-model="empId" type="text" class="input" required :placeholder="t('admin.empIdPlaceholder')" />
-        <label>{{ t('admin.password') }}</label>
-        <input v-model="password" type="password" class="input" required :placeholder="t('admin.passwordPlaceholder')" />
-        <div v-if="authError" class="err-text">{{ authError }}</div>
-        <button class="btn" type="submit" :disabled="loading">{{ t('admin.loginBtn') }}</button>
-      </form>
+    <!-- 無權限畫面（一般員工不可進入管理後台） -->
+    <section v-if="!isScheduler" class="card login-box">
+      <div class="err-text">{{ t('admin.noPermission') }}</div>
     </section>
 
     <!-- 已登入控制台 -->
@@ -22,12 +14,12 @@
           <strong>{{ user.name }}</strong>（{{ user.role }}）
         </div>
         <div class="admin-tabs">
-          <button class="btn sm" :class="tab === 'pending' ? '' : 'secondary'" @click="loadPending">{{ t('admin.pendingTab') }}</button>
+          <button v-if="isAdmin" class="btn sm" :class="tab === 'pending' ? '' : 'secondary'" @click="loadPending">{{ t('admin.pendingTab') }}</button>
           <button class="btn sm" :class="tab === 'schedule' ? '' : 'secondary'" @click="loadSchedule">{{ t('admin.scheduleTab') }}</button>
-          <button class="btn sm" :class="tab === 'import' ? '' : 'secondary'" @click="tab = 'import'">{{ t('admin.importTab') }}</button>
-          <button class="btn sm" :class="tab === 'closed' ? '' : 'secondary'" @click="loadClosed">{{ t('admin.closedTab') }}</button>
+          <button v-if="isAdmin" class="btn sm" :class="tab === 'import' ? '' : 'secondary'" @click="tab = 'import'">{{ t('admin.importTab') }}</button>
+          <button v-if="isAdmin" class="btn sm" :class="tab === 'closed' ? '' : 'secondary'" @click="loadClosed">{{ t('admin.closedTab') }}</button>
           <button class="btn sm" :class="tab === 'stats' ? '' : 'secondary'" @click="loadStats">{{ t('admin.statsTab') }}</button>
-          <button class="btn sm" :class="tab === 'settings' ? '' : 'secondary'" @click="loadSettings">{{ t('admin.settingsTab') }}</button>
+          <button v-if="isAdmin" class="btn sm" :class="tab === 'settings' ? '' : 'secondary'" @click="loadSettings">{{ t('admin.settingsTab') }}</button>
           <!-- 後續再開放：同步 Google 日曆
           <button class="btn sm ghost" :disabled="loading" @click="syncCalendar">{{ t('admin.syncCal') }}</button>
           -->
@@ -309,26 +301,20 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { gasGet, gasPost } from '../services/api'
 import { getTodayStr } from '../utils/date'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 import { usePublicData } from '../composables/usePublicData'
 
 const { t } = useI18n()
+const { token, user, isScheduler, isAdmin, logout } = useAuth()
 const { publicData, loadData } = usePublicData()
 const loading = ref(false)
 const loadingText = ref('')
 
-const token = ref(localStorage.getItem('ss_token') || '')
-const user = ref((() => {
-  try { return JSON.parse(localStorage.getItem('ss_user') || 'null') } catch { return null }
-})())
-
-const empId = ref('')
-const password = ref('')
-const authError = ref('')
 const tab = ref('pending')
 const pendingList = ref([])
 const statsList = ref([])
@@ -498,54 +484,14 @@ async function runWithLoading(text, fn) {
   }
 }
 
-function handleAuthExpired(e) {
-  token.value = ''
-  user.value = null
-  errMsg.value = ''
-  msg.value = ''
-  authError.value = e?.detail?.message || t('admin.msgAuthExpired')
-}
-
 onMounted(() => {
-  if (typeof window !== 'undefined') {
-    window.addEventListener('ss-auth-expired', handleAuthExpired)
-  }
-  if (user.value && token.value) {
+  if (!isScheduler.value) return
+  if (isAdmin.value) {
     loadPending()
+  } else {
+    loadSchedule()
   }
 })
-
-onUnmounted(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('ss-auth-expired', handleAuthExpired)
-  }
-})
-
-async function login() {
-  authError.value = ''
-  loadingText.value = t('admin.loggingIn')
-  loading.value = true
-  try {
-    const res = await gasPost('login', { empId: empId.value, password: password.value })
-    token.value = res.token
-    user.value = res.user
-    localStorage.setItem('ss_token', res.token)
-    localStorage.setItem('ss_user', JSON.stringify(res.user))
-    loadPending()
-  } catch (err) {
-    authError.value = err.message
-  } finally {
-    loading.value = false
-  }
-}
-
-async function logout() {
-  try { await gasPost('logout', {}, token.value) } catch {}
-  token.value = ''
-  user.value = null
-  localStorage.removeItem('ss_token')
-  localStorage.removeItem('ss_user')
-}
 
 async function loadPending() {
   clearAlerts()

@@ -84,6 +84,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
@@ -178,13 +179,7 @@ function closedReasonAt(roomId, dateStr, hour) {
   return hit ? (hit.reason || t('week.closedMini')) : ''
 }
 
-const isStaffMode = computed(() => {
-  try {
-    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
-  } catch {
-    return false
-  }
-})
+const { isScheduler: isStaffMode } = useAuth()
 
 function handleEmptyClick(dateStr, hour) {
   if (!(isStaffMode.value || activeRoom.value?.allowOnline)) return

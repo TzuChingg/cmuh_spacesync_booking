@@ -56,14 +56,11 @@ function doPost(e) {
  * 分派 POST 路由與權限檢核
  */
 function routePostAction_(action, payload, token) {
-  // 公開與申請端點
+  // 公開認證與相容端點
   switch (action) {
-    case 'submitApply': return withLock_(function () { return submitApply_(payload); });
     case 'confirmApply': return withLock_(function () { return confirmApply_(payload); });
     case 'queryStatus': return queryStatus_(payload);
-    case 'findApplies': return findApplies_(payload);
     case 'lookupStaffProfile': return lookupStaffProfile_(payload);
-    case 'requestCancel': return withLock_(function () { return requestCancel_(payload); });
     case 'confirmCancel': return withLock_(function () { return confirmCancel_(payload); });
     case 'login': return login_(payload);
     case 'logout': return logout_(token);
@@ -71,7 +68,17 @@ function routePostAction_(action, payload, token) {
     case 'setPassword': return setPassword_(payload);
   }
 
-  // 需登入之管理端點
+  // 需登入之一般員工端點 (user 以上)
+  const userSession = requireAuth_(token, 'user');
+  switch (action) {
+    case 'getMe': return getMe_(userSession);
+    case 'changePassword': return withLock_(function () { return changePassword_(payload, userSession); });
+    case 'submitApply': return withLock_(function () { return submitApply_(payload, userSession); });
+    case 'findApplies': return findApplies_(payload, userSession);
+    case 'requestCancel': return withLock_(function () { return requestCancel_(payload, userSession); });
+  }
+
+  // 需登入之排程管理端點 (staff 以上)
   const session = requireAuth_(token, 'staff');
   switch (action) {
     case 'saveBooking': return withLock_(function () { return saveBooking_(payload, session); });
@@ -203,13 +210,14 @@ function bumpRevAndClearCache_() {
 // 3. 線上申請、兩階段信箱確認與取消流程
 // ============================================================================
 
-function submitApply_(payload) {
+function submitApply_(payload, session) {
   validateBookingInput_(payload);
-  if (!String(payload.empId || '').trim() || !String(payload.phone || '').trim()) {
+  const actorEmpId = session && session.empId ? String(session.empId).trim() : String(payload.empId || '').trim();
+  if (!actorEmpId || !String(payload.phone || '').trim()) {
     throw createError_('VALIDATION_ERROR', '缺少必填欄位（員工編號／員代或聯絡分機）。');
   }
 
-  const staff = findActiveStaffByEmpId_(payload.empId);
+  const staff = findActiveStaffByEmpId_(actorEmpId);
   if (!staff) {
     throw createError_('STAFF_EMPID_REQUIRED', '僅限內部人員申請，查無此員工編號／員代（請確認是否輸入正確）。');
   }
@@ -319,15 +327,13 @@ function queryStatus_(payload) {
   };
 }
 
-function findApplies_(payload) {
-  const empId = String(payload.empId || '').trim();
-  const password = String(payload.password || '');
-  if (!empId) {
-    throw createError_('VALIDATION_ERROR', '請輸入員工編號／員代。');
+function findApplies_(payload, session) {
+  const actorEmpId = session && session.empId ? String(session.empId).trim() : String(payload.empId || '').trim();
+  if (!actorEmpId) {
+    throw createError_('UNAUTHORIZED', '請先登入系統。');
   }
 
-  const staff = verifyStaffPassword_(empId, password);
-  const targetEmp = String(staff.empId || '').trim().toLowerCase();
+  const targetEmp = actorEmpId.toLowerCase();
   const roomNameById = {};
   getSheetRows_('Rooms').forEach(function (r) {
     roomNameById[r.roomId] = r.name;
@@ -363,10 +369,13 @@ function findApplies_(payload) {
   return { list: matches };
 }
 
-function requestCancel_(payload) {
+function requestCancel_(payload, session) {
   const targetId = String(payload.applyId || payload.bookingId || '').trim();
-  const staff = verifyStaffPassword_(payload.empId, payload.password);
-  const staffEmp = String(staff.empId || '').trim().toLowerCase();
+  const actorEmpId = session && session.empId ? String(session.empId).trim() : String(payload.empId || '').trim();
+  if (!actorEmpId) {
+    throw createError_('UNAUTHORIZED', '請先登入系統。');
+  }
+  const staffEmp = actorEmpId.toLowerCase();
 
   const row = getSheetRows_('Bookings').find(function (b) {
     const idMatch = String(b.applyId) === targetId || String(b.bookingId) === targetId;
@@ -470,10 +479,42 @@ function login_(payload) {
   }
 
   const token = Utilities.getUuid().replace(/-/g, '');
-  const session = { empId: staff.empId, name: staff.name, role: staff.role };
+  const session = {
+    empId: staff.empId,
+    name: staff.name,
+    role: staff.role,
+    unit: String(staff.unit || '').trim()
+  };
   CacheService.getScriptCache().put('SESS_' + token, JSON.stringify(session), SESSION_TTL_SEC);
   writeAudit_(staff.empId, 'LOGIN', staff.empId, { role: staff.role }, payload.clientMeta);
   return { token: token, user: session };
+}
+
+function getMe_(session) {
+  const staff = findActiveStaffByEmpId_(session.empId);
+  if (!staff) {
+    throw createError_('UNAUTHORIZED', '帳號不存在或已停用。');
+  }
+  return {
+    empId: staff.empId,
+    name: staff.name,
+    role: staff.role,
+    unit: String(staff.unit || '').trim()
+  };
+}
+
+function changePassword_(payload, session) {
+  const oldPassword = String(payload.oldPassword || '');
+  const newPassword = String(payload.newPassword || '');
+  if (!oldPassword || newPassword.length < 8) {
+    throw createError_('VALIDATION_ERROR', '請輸入目前密碼，且新密碼長度至少需 8 碼。');
+  }
+  const staff = verifyStaffPassword_(session.empId, oldPassword);
+  updateRowByPk_('Staff', 'empId', staff.empId, {
+    passwordHash: hashText_(staff.empId + ':' + newPassword)
+  });
+  writeAudit_(staff.empId, 'CHANGE_PASSWORD', staff.empId, {}, '');
+  return { updated: true };
 }
 
 function logout_(token) {
@@ -1084,7 +1125,7 @@ function requireAuth_(token, minRole) {
   const raw = CacheService.getScriptCache().get('SESS_' + token);
   if (!raw) throw createError_('SESSION_EXPIRED', '登入已逾時，請重新登入。');
   const session = JSON.parse(raw);
-  const rank = { staff: 1, admin: 2, superadmin: 3 };
+  const rank = { user: 1, staff: 2, admin: 3, superadmin: 4 };
   if ((rank[session.role] || 0) < (rank[minRole] || 1)) {
     throw createError_('FORBIDDEN', '權限不足，需要 ' + minRole + ' 以上權限。');
   }

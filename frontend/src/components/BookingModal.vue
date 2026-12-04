@@ -113,6 +113,7 @@
               type="text"
               class="input"
               required
+              :readonly="!isStaffMode"
               :placeholder="t('booking.empIdPlaceholder')"
               @blur="onEmpIdBlur"
             />
@@ -125,7 +126,7 @@
               {{ lookingUp ? t('booking.lookingUp') : t('booking.lookupBtn') }}
             </button>
             <button
-              v-if="hasSavedEmpId || form.empId"
+              v-if="isStaffMode && (hasSavedEmpId || form.empId)"
               type="button"
               class="btn secondary sm"
               :disabled="lookingUp"
@@ -178,9 +179,11 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { gasPost } from '../services/api'
 import { addDaysLocal, getTodayStr } from '../utils/date'
 import LoadingSpinner from './LoadingSpinner.vue'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
+const { token: adminToken, user: adminUser, isScheduler: isStaffMode, refreshMyBookingIds } = useAuth()
 
 const props = defineProps({
   rooms: { type: Array, required: true },
@@ -193,12 +196,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'submitted'])
-
-const adminToken = ref(localStorage.getItem('ss_token') || '')
-const adminUser = ref((() => {
-  try { return JSON.parse(localStorage.getItem('ss_user') || 'null') } catch { return null }
-})())
-const isStaffMode = computed(() => Boolean(adminToken.value && adminUser.value))
 
 const availableRooms = computed(() =>
   isStaffMode.value ? props.rooms : props.rooms.filter((r) => r.allowOnline)
@@ -229,7 +226,7 @@ const form = reactive({
   subRooms: [...(props.initialSlot.subRooms || [])],
   title: props.initialSlot.title || '',
   unit: props.initialSlot.unit || '',
-  empId: props.initialSlot.empId || (isStaffMode.value ? adminUser.value?.empId : '') || localStorage.getItem(SAVED_EMPID_KEY) || '',
+  empId: props.initialSlot.empId || adminUser.value?.empId || localStorage.getItem(SAVED_EMPID_KEY) || '',
   phone: props.initialSlot.phone || '',
   note: ''
 })
@@ -444,16 +441,13 @@ async function submit() {
       }, adminToken.value)
       doneResult.value = { applyId: res.bookingId, keyRequired: false, isDirect: true }
     } else {
-      const res = await gasPost('submitApply', { ...form })
+      const res = await gasPost('submitApply', { ...form }, adminToken.value)
       doneResult.value = res
     }
+    await refreshMyBookingIds()
     resetForm()
     emit('submitted')
   } catch (err) {
-    if (err?.code === 'UNAUTHORIZED' || err?.code === 'SESSION_EXPIRED') {
-      adminToken.value = ''
-      adminUser.value = null
-    }
     errorMsg.value = err.message || t('booking.submitFailed')
   } finally {
     submitting.value = false

@@ -3,41 +3,15 @@
     <LoadingSpinner v-if="loading" modal />
 
     <section class="card status-card">
-      <h2>{{ t('status.title') }}</h2>
-      <p class="muted">{{ t('status.desc') }}</p>
-      <div class="hint-banner">
-        {{ t('status.noticeBanner') }}
+      <div class="status-head">
+        <div>
+          <h2>{{ t('status.title') }}</h2>
+          <p class="muted">{{ user?.name }} ({{ user?.empId }}) · {{ user?.unit || '' }}</p>
+        </div>
+        <button class="btn secondary sm" :disabled="loading" @click="queryMyApplies">
+          {{ t('common.refresh') }}
+        </button>
       </div>
-
-      <form class="query-bar" @submit.prevent="queryByEmpId">
-        <input
-          v-model="empId"
-          type="text"
-          class="input email-input"
-          required
-          :placeholder="t('status.empIdPlaceholder')"
-        />
-        <input
-          v-model="password"
-          type="password"
-          class="input email-input"
-          required
-          :aria-label="t('status.passwordLabel')"
-          :placeholder="t('status.passwordPlaceholder')"
-        />
-        <button class="btn" type="submit" :disabled="loading">
-          {{ t('status.queryBtn') }}
-        </button>
-        <button
-          v-if="hasSavedEmpId || empId || password"
-          type="button"
-          class="btn secondary sm"
-          :disabled="loading"
-          @click="clearSavedEmpId"
-        >
-          {{ t('common.clearSaved') }}
-        </button>
-      </form>
 
       <div v-if="errorMsg" class="err-box">{{ errorMsg }}</div>
       <div v-if="actionMsg" class="badge ok" style="margin-top: 12px">{{ actionMsg }}</div>
@@ -92,15 +66,6 @@
 
             <div class="bk-actions">
               <button
-                v-if="canRebook(bk)"
-                type="button"
-                class="btn secondary sm"
-                :disabled="loading"
-                @click="rebookFromHistory(bk)"
-              >
-                {{ t('status.rebookBtn') }}
-              </button>
-              <button
                 v-if="bk.status === 'APPROVED' && !isBookingEnded(bk)"
                 class="btn danger sm"
                 :disabled="loading"
@@ -116,19 +81,6 @@
         </div>
       </div>
     </section>
-
-    <BookingModal
-      v-if="rebookSlot"
-      :rooms="publicData.rooms"
-      :bookings="publicData.bookings"
-      :holidays="publicData.holidays"
-      :closedPeriods="publicData.closedPeriods"
-      :minLeadWorkdays="publicData.minLeadWorkdays"
-      :contactExt="publicData.contactExt"
-      :initialSlot="rebookSlot"
-      @close="rebookSlot = null"
-      @submitted="onRebookSubmitted"
-    />
 
     <!-- Bootstrap 5 取消預約確認彈窗 -->
     <div
@@ -186,42 +138,20 @@ import { computed, onMounted, ref } from 'vue'
 import { gasPost } from '../services/api'
 import { getTodayStr } from '../utils/date'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
-import BookingModal from '../components/BookingModal.vue'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 import { usePublicData } from '../composables/usePublicData'
 
-const SAVED_EMPID_KEY = 'ss_saved_empId'
-
 const { t } = useI18n()
+const { token, user, refreshMyBookingIds } = useAuth()
 const { publicData, loadData } = usePublicData()
 
-const empId = ref(localStorage.getItem(SAVED_EMPID_KEY) || '')
-const password = ref('')
-const hasSavedEmpId = ref(Boolean(localStorage.getItem(SAVED_EMPID_KEY)))
 const loading = ref(false)
 const errorMsg = ref('')
 const actionMsg = ref('')
 const queried = ref(false)
 const bookings = ref([])
 const activeTab = ref('all')
-const rebookSlot = ref(null)
-
-const isAdminUser = computed(() => {
-  try {
-    const token = localStorage.getItem('ss_token')
-    const user = JSON.parse(localStorage.getItem('ss_user') || 'null')
-    return Boolean(token && user)
-  } catch {
-    return false
-  }
-})
-
-function canRebook(bk) {
-  if (activeTab.value === 'history') return false
-  if (isAdminUser.value) return true
-  const room = publicData.rooms.find((r) => r.roomId === bk.roomId)
-  return room ? Boolean(room.allowOnline) : false
-}
 
 function isBookingEnded(bk) {
   const todayStr = getTodayStr()
@@ -282,34 +212,15 @@ function statusLabel(status) {
   return map[status] || status
 }
 
-function clearSavedEmpId() {
-  localStorage.removeItem(SAVED_EMPID_KEY)
-  hasSavedEmpId.value = false
-  empId.value = ''
-  password.value = ''
-  bookings.value = []
-  activeTab.value = 'all'
-  queried.value = false
+async function queryMyApplies() {
+  if (!token.value) return
   errorMsg.value = ''
-  actionMsg.value = ''
-}
-
-async function queryByEmpId() {
-  const target = empId.value.trim()
-  const pw = password.value
-  if (!target || !pw) {
-    errorMsg.value = t('status.passwordRequired')
-    return
-  }
-  errorMsg.value = ''
-  actionMsg.value = ''
   loading.value = true
   try {
-    const res = await gasPost('findApplies', { empId: target, password: pw })
+    const res = await gasPost('findApplies', {}, token.value)
     bookings.value = res.list || []
     queried.value = true
-    localStorage.setItem(SAVED_EMPID_KEY, target.toUpperCase())
-    hasSavedEmpId.value = true
+    await refreshMyBookingIds()
   } catch (err) {
     bookings.value = []
     queried.value = false
@@ -335,13 +246,11 @@ async function confirmCancelBooking() {
   try {
     await gasPost('requestCancel', {
       applyId: bk.applyId || bk.bookingId,
-      bookingId: bk.bookingId,
-      empId: empId.value.trim(),
-      password: password.value
-    })
+      bookingId: bk.bookingId
+    }, token.value)
     actionMsg.value = t('status.cancelledOk', { id: bk.applyId || bk.bookingId })
     await loadData({ silent: true, force: true })
-    await queryByEmpId()
+    await queryMyApplies()
   } catch (err) {
     errorMsg.value = err.message || t('status.cancelFailed')
   } finally {
@@ -349,34 +258,9 @@ async function confirmCancelBooking() {
   }
 }
 
-async function rebookFromHistory(bk) {
-  if (publicData.rooms.length === 0) {
-    loading.value = true
-    try {
-      await loadData({ silent: true })
-    } finally {
-      loading.value = false
-    }
-  }
-  rebookSlot.value = {
-    roomId: bk.roomId,
-    startHour: bk.startHour,
-    endHour: bk.endHour,
-    subRooms: bk.subRooms || [],
-    title: bk.title || '',
-    unit: bk.unit || '',
-    phone: bk.phone || '',
-    empId: empId.value.trim()
-  }
-}
-
-async function onRebookSubmitted() {
-  await loadData({ silent: true, force: true })
-  await queryByEmpId()
-}
-
 onMounted(() => {
   loadData({ silent: true })
+  queryMyApplies()
 })
 </script>
 
@@ -384,6 +268,13 @@ onMounted(() => {
 .status-card {
   max-width: 860px;
   margin: 0 auto;
+}
+.status-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 .status-card h2 {
   margin: 0 0 6px;

@@ -53,6 +53,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
@@ -112,13 +113,7 @@ function getOpenSubRooms(room) {
   }
 }
 
-const isStaffMode = computed(() => {
-  try {
-    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
-  } catch {
-    return false
-  }
-})
+const { isScheduler: isStaffMode } = useAuth()
 
 const availableResults = computed(() => {
   const res = []

@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import BookingModesView from '../views/BookingModesView.vue'
 import StatusView from '../views/StatusView.vue'
 import AdminView from '../views/AdminView.vue'
+import ProfileView from '../views/ProfileView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -10,6 +11,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/booking-modes', name: 'booking-modes', component: BookingModesView },
     { path: '/status', name: 'status', component: StatusView },
+    { path: '/profile', name: 'profile', component: ProfileView },
     { path: '/admin', name: 'admin', component: AdminView }
   ]
 })

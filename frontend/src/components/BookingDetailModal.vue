@@ -61,15 +61,13 @@
         </div>
       </div>
 
-      <form v-else-if="actionMode === 'cancel'" class="action-box" @submit.prevent="submitSelfCancel">
-        <label class="action-label">{{ t('detail.cancelEmpIdPrompt') }}</label>
-        <input v-model="cancelEmpId" type="text" class="input" required :placeholder="t('booking.empIdPlaceholder')" />
-        <input v-model="cancelPassword" type="password" class="input" required :placeholder="t('status.passwordPlaceholder')" />
+      <div v-else-if="actionMode === 'cancel'" class="action-box">
+        <div class="action-label">{{ t('detail.confirmSelfCancelPrompt') }}</div>
         <div class="action-btns">
           <button type="button" class="btn secondary sm" :disabled="submitting" @click="actionMode = ''">{{ t('common.cancel') }}</button>
-          <button type="submit" class="btn danger sm" :disabled="submitting || !cancelEmpId.trim() || !cancelPassword">{{ t('detail.confirmCancelBtn') }}</button>
+          <button type="button" class="btn danger sm" :disabled="submitting" @click="submitSelfCancel">{{ t('detail.confirmCancelBtn') }}</button>
         </div>
-      </form>
+      </div>
 
       <div class="modal-actions">
         <div class="action-group">
@@ -87,7 +85,7 @@
             {{ t('detail.deleteScheduleBtn') }}
           </button>
           <button
-            v-if="!isAdmin && booking.status === 'APPROVED'"
+            v-if="!isStaff && booking.status === 'APPROVED' && isMyBooking"
             type="button"
             class="btn danger sm"
             :disabled="submitting"
@@ -95,7 +93,7 @@
           >
             {{ t('detail.cancelMyBooking') }}
           </button>
-          <span v-if="!isStaff && booking.status === 'PENDING'" class="pending-hint">
+          <span v-if="!isStaff && booking.status === 'PENDING' && isMyBooking" class="pending-hint">
             {{ t('status.pendingNoCancel') }}
           </span>
         </div>
@@ -109,9 +107,11 @@
 import { computed, ref } from 'vue'
 import { gasPost } from '../services/api'
 import LoadingSpinner from './LoadingSpinner.vue'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
+const { token: adminToken, isScheduler: isStaff, isAdmin, myBookingIds, refreshMyBookingIds } = useAuth()
 
 const props = defineProps({
   booking: { type: Object, required: true },
@@ -120,23 +120,13 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'updated'])
 
-const adminToken = ref(localStorage.getItem('ss_token') || '')
-const adminUser = ref((() => {
-  try { return JSON.parse(localStorage.getItem('ss_user') || 'null') } catch { return null }
-})())
-
-const isStaff = computed(() => Boolean(adminToken.value && adminUser.value))
-const isAdmin = computed(() =>
-  Boolean(adminToken.value && adminUser.value && (adminUser.value.role === 'admin' || adminUser.value.role === 'superadmin'))
-)
+const isMyBooking = computed(() => myBookingIds.value.has(props.booking.bookingId))
 
 const submitting = ref(false)
 const loadingText = ref('')
 const errMsg = ref('')
 const actionMode = ref('')
 const rejectReason = ref('')
-const cancelEmpId = ref(localStorage.getItem('ss_saved_empId') || '')
-const cancelPassword = ref('')
 
 function openReject() {
   errMsg.value = ''
@@ -151,18 +141,7 @@ function openDelete() {
 
 function openSelfCancel() {
   errMsg.value = ''
-  cancelPassword.value = ''
-  if (!cancelEmpId.value) {
-    cancelEmpId.value = localStorage.getItem('ss_saved_empId') || ''
-  }
   actionMode.value = 'cancel'
-}
-
-function clearAuthIfExpired(err) {
-  if (err?.code === 'UNAUTHORIZED' || err?.code === 'SESSION_EXPIRED') {
-    adminToken.value = ''
-    adminUser.value = null
-  }
 }
 
 async function submitApprove() {
@@ -171,10 +150,10 @@ async function submitApprove() {
   submitting.value = true
   try {
     await gasPost('approveApply', { bookingId: props.booking.bookingId }, adminToken.value)
+    await refreshMyBookingIds()
     emit('updated')
     emit('close')
   } catch (err) {
-    clearAuthIfExpired(err)
     errMsg.value = err.message
   } finally {
     submitting.value = false
@@ -188,10 +167,10 @@ async function submitReject() {
   submitting.value = true
   try {
     await gasPost('rejectApply', { bookingId: props.booking.bookingId, reason: rejectReason.value.trim() }, adminToken.value)
+    await refreshMyBookingIds()
     emit('updated')
     emit('close')
   } catch (err) {
-    clearAuthIfExpired(err)
     errMsg.value = err.message
   } finally {
     submitting.value = false
@@ -204,10 +183,10 @@ async function submitDelete() {
   submitting.value = true
   try {
     await gasPost('deleteBooking', { bookingId: props.booking.bookingId }, adminToken.value)
+    await refreshMyBookingIds()
     emit('updated')
     emit('close')
   } catch (err) {
-    clearAuthIfExpired(err)
     errMsg.value = err.message
   } finally {
     submitting.value = false
@@ -215,15 +194,12 @@ async function submitDelete() {
 }
 
 async function submitSelfCancel() {
-  const emp = cancelEmpId.value.trim()
-  const pw = cancelPassword.value
-  if (!emp || !pw) return
   errMsg.value = ''
   loadingText.value = t('detail.cancelling')
   submitting.value = true
   try {
-    await gasPost('requestCancel', { bookingId: props.booking.bookingId, empId: emp, password: pw })
-    localStorage.setItem('ss_saved_empId', emp.toUpperCase())
+    await gasPost('requestCancel', { bookingId: props.booking.bookingId }, adminToken.value)
+    await refreshMyBookingIds()
     emit('updated')
     emit('close')
   } catch (err) {

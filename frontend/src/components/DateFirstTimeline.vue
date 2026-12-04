@@ -211,6 +211,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { addDaysLocal, getTodayStr } from '../utils/date'
+import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
@@ -225,13 +226,7 @@ const props = defineProps({
   minLeadWorkdays: { type: Number, default: 0 }
 })
 
-const isStaffMode = computed(() => {
-  try {
-    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
-  } catch {
-    return false
-  }
-})
+const { isScheduler: isStaffMode } = useAuth()
 
 function isLeadLocked(dateStr) {
   if (isStaffMode.value) return false

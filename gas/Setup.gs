@@ -183,6 +183,31 @@ function seedDefaultStaff_(ss) {
   }
 }
 
+/**
+ * 安全遷移：將現有 Staff 表中的一般員工 (E1001-E1012 等 E 開頭帳號) 角色由 'staff' 更新為 'user'，
+ * 不影響 Bookings 等其他工作表資料。
+ */
+function migrateStaffUserRoles() {
+  const sheet = SpreadsheetApp.openById(CONFIG_SPREADSHEET_ID).getSheetByName('Staff');
+  if (!sheet || sheet.getLastRow() < 2) return;
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const empIdx = headers.indexOf('empId');
+  const roleIdx = headers.indexOf('role');
+  if (empIdx === -1 || roleIdx === -1) return;
+
+  let updated = 0;
+  for (let r = 1; r < values.length; r++) {
+    const id = String(values[r][empIdx] || '').trim();
+    const role = String(values[r][roleIdx] || '').trim();
+    if (/^E\d+$/i.test(id) && role === 'staff') {
+      sheet.getRange(r + 1, roleIdx + 1).setValue('user');
+      updated++;
+    }
+  }
+  Logger.log('migrateStaffUserRoles() 完成：共更新 ' + updated + ' 筆一般員工角色為 user。');
+}
+
 function seedDefaultClosedPeriods_(ss) {
   const sheet = ss.getSheetByName('ClosedPeriods');
   if (sheet.getLastRow() > 1) return;
@@ -246,7 +271,7 @@ function importLegacyDatabase() {
   Logger.log('importLegacyDatabase() 完成：假日 ' + SEED_HOLIDAYS.length + ' 筆、預約 ' + SEED_BOOKINGS.length + ' 筆。');
 }
 
-const SEED_STAFF = [["admin01","系統總管","admin01@example.com","superadmin","62768684af96684b90690365b9df0242476415b0e8f604d79b9dda937b36f699",true,"2026-12-03T14:43:51.936Z","教學行政組"],["admin02","陳承辦","admin02@example.com","admin","52ccf47d79681216aac84b2638019400ed98b103f3cd92a1ce14de4bb373811b",true,"2026-12-03T14:43:51.936Z","教學行政組"],["admin03","林審核","admin03@example.com","admin","9a867062dd1e8568c6c9ff7b72562458f9608b164c55a4a266aa65929478dddb",true,"2026-12-03T14:43:51.936Z","教學行政組"],["staff01","張排程","staff01@example.com","staff","7d7c305043c9dde0d4adb94534d30e931b0f266cb67949afac0e0c1742fa69e8",true,"2026-12-03T14:43:51.936Z","排程管理組"],["E1010","劉怡君","e1010@example.com","staff","a5608ea1c263b2a3b788fca3341e9e37ff5bd5f2b4eb6f74b6be39e89c5edda7",true,"2026-12-04T01:59:00.000Z","外科部"],["E1001","王小明","e1001@example.com","staff","4b5db38f77e0bd4e27bb17678dd9e40c849d991ba46ebc80afabd3b04df1f331",true,"2026-12-04T01:59:00.000Z","教學部"],["E1006","黃淑芬","e1006@example.com","staff","3e36d2af4e46c4827835792c715d4cd1e4c07b81ed535e2961a3bb924f43a5db",true,"2026-12-04T01:59:00.000Z","實證醫學中心"],["E1012","鄭詩涵","e1012@example.com","staff","9702fe585cc8cc88380350920b7de7214fa36771f91770ac1bdea591ada6e5fd",true,"2026-12-04T01:59:00.000Z","兒童醫院"],["E1005","李俊傑","e1005@example.com","staff","e11c252e0f15393a2e8aca6e645e43a139e56add5f820fc1443b6ec989a34072",true,"2026-12-04T01:59:00.000Z","急診醫學部"],["E1003","陳志豪","e1003@example.com","staff","dd6bca5fb99e5e00ec6b98496508e68975e97c194d6f2abec7907c080ec898b2",true,"2026-12-04T01:59:00.000Z","護理部"],["E1002","林美華","e1002@example.com","staff","5d469a1135da797fcf33f09f37b3baf6732414b1ee07a997f1cbcb5eab42af63",true,"2026-12-04T01:59:00.000Z","臨床技能中心"],["E1004","張雅婷","e1004@example.com","staff","420c14bc472368e422b0028f1c56834572a7e62c7d0cd533dd789f9534165555",true,"2026-12-04T01:59:00.000Z","師資培育中心"],["E1008","蔡佳穎","e1008@example.com","staff","3789e251d3dc1dd9222e52a66607724da377fe1f0a995633a7abcd35419786e0",true,"2026-12-04T01:59:00.000Z","藥劑部"],["E1007","吳冠宇","e1007@example.com","staff","6da09b715564ea86227b9e1f1ff9818e9b73a8e41f021f1acf958525f78e1452",true,"2026-12-04T01:59:00.000Z","內科部"],["E1011","許家豪","e1011@example.com","staff","f79a9bb68d717b538c9ee74f30492fd7393ffda363cc94d73ad92a5f783f818e",true,"2026-12-04T01:59:00.000Z","臨床訓練組"],["E1009","楊宗憲","e1009@example.com","staff","2d1aa50c084e811da6f0e51d08d5e3697683198b91b355a2bd78e34b33fa2cfe",true,"2026-12-04T01:59:00.000Z","泌尿部"]];
+const SEED_STAFF = [["admin01","系統總管","admin01@example.com","superadmin","62768684af96684b90690365b9df0242476415b0e8f604d79b9dda937b36f699",true,"2026-12-03T14:43:51.936Z","教學行政組"],["admin02","陳承辦","admin02@example.com","admin","52ccf47d79681216aac84b2638019400ed98b103f3cd92a1ce14de4bb373811b",true,"2026-12-03T14:43:51.936Z","教學行政組"],["admin03","林審核","admin03@example.com","admin","9a867062dd1e8568c6c9ff7b72562458f9608b164c55a4a266aa65929478dddb",true,"2026-12-03T14:43:51.936Z","教學行政組"],["staff01","張排程","staff01@example.com","staff","7d7c305043c9dde0d4adb94534d30e931b0f266cb67949afac0e0c1742fa69e8",true,"2026-12-03T14:43:51.936Z","排程管理組"],["E1010","劉怡君","e1010@example.com","user","a5608ea1c263b2a3b788fca3341e9e37ff5bd5f2b4eb6f74b6be39e89c5edda7",true,"2026-12-04T01:59:00.000Z","外科部"],["E1001","王小明","e1001@example.com","user","4b5db38f77e0bd4e27bb17678dd9e40c849d991ba46ebc80afabd3b04df1f331",true,"2026-12-04T01:59:00.000Z","教學部"],["E1006","黃淑芬","e1006@example.com","user","3e36d2af4e46c4827835792c715d4cd1e4c07b81ed535e2961a3bb924f43a5db",true,"2026-12-04T01:59:00.000Z","實證醫學中心"],["E1012","鄭詩涵","e1012@example.com","user","9702fe585cc8cc88380350920b7de7214fa36771f91770ac1bdea591ada6e5fd",true,"2026-12-04T01:59:00.000Z","兒童醫院"],["E1005","李俊傑","e1005@example.com","user","e11c252e0f15393a2e8aca6e645e43a139e56add5f820fc1443b6ec989a34072",true,"2026-12-04T01:59:00.000Z","急診醫學部"],["E1003","陳志豪","e1003@example.com","user","dd6bca5fb99e5e00ec6b98496508e68975e97c194d6f2abec7907c080ec898b2",true,"2026-12-04T01:59:00.000Z","護理部"],["E1002","林美華","e1002@example.com","user","5d469a1135da797fcf33f09f37b3baf6732414b1ee07a997f1cbcb5eab42af63",true,"2026-12-04T01:59:00.000Z","臨床技能中心"],["E1004","張雅婷","e1004@example.com","user","420c14bc472368e422b0028f1c56834572a7e62c7d0cd533dd789f9534165555",true,"2026-12-04T01:59:00.000Z","師資培育中心"],["E1008","蔡佳穎","e1008@example.com","user","3789e251d3dc1dd9222e52a66607724da377fe1f0a995633a7abcd35419786e0",true,"2026-12-04T01:59:00.000Z","藥劑部"],["E1007","吳冠宇","e1007@example.com","user","6da09b715564ea86227b9e1f1ff9818e9b73a8e41f021f1acf958525f78e1452",true,"2026-12-04T01:59:00.000Z","內科部"],["E1011","許家豪","e1011@example.com","user","f79a9bb68d717b538c9ee74f30492fd7393ffda363cc94d73ad92a5f783f818e",true,"2026-12-04T01:59:00.000Z","臨床訓練組"],["E1009","楊宗憲","e1009@example.com","user","2d1aa50c084e811da6f0e51d08d5e3697683198b91b355a2bd78e34b33fa2cfe",true,"2026-12-04T01:59:00.000Z","泌尿部"]];
 
 const SEED_CLOSED_PERIODS = [["CL-MAINT-01","R01","2026-12-20","2026-12-20",7,12,"年度視聽設備保養"],["CL-MAINT-02","*","2027-02-05","2027-02-08",7,24,"農曆春節全館休館"]];
 

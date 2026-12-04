@@ -12,6 +12,7 @@ const messages = {
       navHome: '空間看板',
       navModes: '多元預約',
       navStatus: '進度查詢',
+      navProfile: '個人資訊',
       navAdmin: '管理後台',
       themeAuto: '跟隨系統',
       themeLight: '淺色模式',
@@ -128,6 +129,7 @@ const messages = {
       confirmCancelBtn: '確認取消預約',
       deleteScheduleBtn: '刪除排程',
       confirmDeletePrompt: '確定要刪除此筆排程嗎？',
+      confirmSelfCancelPrompt: '確定要取消這筆自己的預約嗎？',
       cancelling: '取消預約中...'
     },
     booking: {
@@ -243,7 +245,6 @@ const messages = {
       caseId: '案號：',
       subRoomsPrefix: '子空間：',
       note: '備註：',
-      rebookBtn: '以此條件再次預約',
       cancelBtn: '取消預約',
       pendingNoCancel: '審核中不可自行取消',
       confirmCancel: '確定要取消「{title}」（{date}）嗎？',
@@ -369,6 +370,7 @@ const messages = {
       errSlotConflict: '所選時段包含已借出、審核中或休館時段，請重新選擇。',
       errSelectSub: '請至少選擇一間開放且尚未被借用的子空間。',
       errCsvEmpty: '請輸入 CSV 內容',
+      noPermission: '權限不足，僅限排程人員或管理員進入管理後台。',
       modalRejectTitle: '駁回借用申請',
       modalConfirmTitle: '確認操作',
       modalCaseId: '案號',
@@ -389,6 +391,41 @@ const messages = {
       loadingAddClosed: '新增休館時段中...',
       loadingStats: '載入使用率統計中...',
       loadingSyncCal: '同步 Google 日曆中...'
+    },
+    auth: {
+      loginTitle: '系統登入',
+      loginDesc: '請使用員工編號與密碼登入後使用空間查詢與預約功能。',
+      empIdLabel: '員工編號 / 員代',
+      empIdPlaceholder: '請輸入員工編號（例：E1001）',
+      passwordLabel: '密碼',
+      passwordPlaceholder: '請輸入密碼',
+      loginBtn: '登入系統',
+      loggingIn: '驗證身分中，請稍候...',
+      logoutBtn: '登出',
+      roleUser: '一般員工',
+      roleStaff: '排程人員',
+      roleAdmin: '管理員',
+      roleSuperadmin: '系統總管'
+    },
+    profile: {
+      title: '個人中心',
+      infoTab: '個人資訊',
+      passwordTab: '密碼修改',
+      empId: '員工編號',
+      name: '姓名',
+      unit: '部門 / 單位',
+      role: '系統角色',
+      oldPassword: '目前密碼',
+      oldPwPlaceholder: '請輸入目前密碼',
+      newPassword: '新密碼（至少 8 碼）',
+      newPwPlaceholder: '請輸入至少 8 碼新密碼',
+      confirmPassword: '確認新密碼',
+      confirmPwPlaceholder: '請再次輸入新密碼',
+      savePasswordBtn: '更新密碼',
+      pwTooShort: '新密碼長度至少需 8 碼。',
+      pwMismatch: '兩次輸入的新密碼不一致。',
+      pwUpdated: '密碼已更新，下次登入請使用新密碼。',
+      pwFailed: '密碼更新失敗'
     }
   },
   en: {
@@ -398,6 +435,7 @@ const messages = {
       navHome: 'Board',
       navModes: 'Booking Modes',
       navStatus: 'Status',
+      navProfile: 'Profile',
       navAdmin: 'Admin',
       themeAuto: 'Auto',
       themeLight: 'Light',
@@ -514,6 +552,7 @@ const messages = {
       confirmCancelBtn: 'Confirm Cancel',
       deleteScheduleBtn: 'Delete Booking',
       confirmDeletePrompt: 'Are you sure you want to delete this booking?',
+      confirmSelfCancelPrompt: 'Are you sure you want to cancel your booking?',
       cancelling: 'Cancelling...'
     },
     booking: {
@@ -629,7 +668,6 @@ const messages = {
       caseId: 'ID: ',
       subRoomsPrefix: 'Sub-rooms: ',
       note: 'Note: ',
-      rebookBtn: 'Book Again with Same Info',
       cancelBtn: 'Cancel Booking',
       pendingNoCancel: 'Cannot cancel while pending',
       confirmCancel: 'Are you sure you want to cancel "{title}" on {date}?',
@@ -755,6 +793,7 @@ const messages = {
       errSlotConflict: 'Selected range includes booked, pending, or closed hours.',
       errSelectSub: 'Please select at least one available sub-room.',
       errCsvEmpty: 'Please enter CSV content',
+      noPermission: 'Access denied. Scheduler or Admin role required.',
       modalRejectTitle: 'Reject Booking Request',
       modalConfirmTitle: 'Confirm Action',
       modalCaseId: 'Case ID',
@@ -775,6 +814,41 @@ const messages = {
       loadingAddClosed: 'Adding closed period...',
       loadingStats: 'Loading usage stats...',
       loadingSyncCal: 'Syncing Google Calendar...'
+    },
+    auth: {
+      loginTitle: 'Sign In',
+      loginDesc: 'Please sign in with your employee ID and password to access space booking.',
+      empIdLabel: 'Employee ID',
+      empIdPlaceholder: 'Enter employee ID (e.g. E1001)',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter password',
+      loginBtn: 'Sign In',
+      loggingIn: 'Signing in, please wait...',
+      logoutBtn: 'Sign Out',
+      roleUser: 'Employee',
+      roleStaff: 'Scheduler',
+      roleAdmin: 'Admin',
+      roleSuperadmin: 'Superadmin'
+    },
+    profile: {
+      title: 'My Profile',
+      infoTab: 'Account Info',
+      passwordTab: 'Change Password',
+      empId: 'Employee ID',
+      name: 'Name',
+      unit: 'Unit / Department',
+      role: 'Role',
+      oldPassword: 'Current Password',
+      oldPwPlaceholder: 'Enter current password',
+      newPassword: 'New Password (min 8 chars)',
+      newPwPlaceholder: 'At least 8 characters',
+      confirmPassword: 'Confirm New Password',
+      confirmPwPlaceholder: 'Re-enter new password',
+      savePasswordBtn: 'Update Password',
+      pwTooShort: 'New password must be at least 8 characters.',
+      pwMismatch: 'New passwords do not match.',
+      pwUpdated: 'Password updated successfully.',
+      pwFailed: 'Failed to update password'
     }
   }
 }
