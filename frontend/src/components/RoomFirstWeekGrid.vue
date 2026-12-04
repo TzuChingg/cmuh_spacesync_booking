@@ -66,8 +66,8 @@
                 <td
                   v-else
                   class="week-cell"
-                  :class="(activeRoom?.allowOnline && day.date >= earliestDate && !closedReasonAt(activeRoomId, day.date, h)) ? 'slot-open' : 'slot-closed'"
-                  :title="closedReasonAt(activeRoomId, day.date, h) ? t('week.closedTooltip', { reason: closedReasonAt(activeRoomId, day.date, h) }) : (day.date < earliestDate ? t('week.leadTooltip', { days: minLeadWorkdays }) : '')"
+                  :class="((isStaffMode || activeRoom?.allowOnline) && (isStaffMode || day.date >= earliestDate) && !closedReasonAt(activeRoomId, day.date, h)) ? 'slot-open' : 'slot-closed'"
+                  :title="closedReasonAt(activeRoomId, day.date, h) ? t('week.closedTooltip', { reason: closedReasonAt(activeRoomId, day.date, h) }) : (!isStaffMode && day.date < earliestDate ? t('week.leadTooltip', { days: minLeadWorkdays }) : '')"
                   @click="handleEmptyClick(day.date, h)"
                 >
                   <span v-if="closedReasonAt(activeRoomId, day.date, h)" class="closed-mini">{{ t('week.closedMini') }}</span>
@@ -178,8 +178,18 @@ function closedReasonAt(roomId, dateStr, hour) {
   return hit ? (hit.reason || t('week.closedMini')) : ''
 }
 
+const isStaffMode = computed(() => {
+  try {
+    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
+  } catch {
+    return false
+  }
+})
+
 function handleEmptyClick(dateStr, hour) {
-  if (!activeRoom.value?.allowOnline || dateStr < props.earliestDate || closedReasonAt(activeRoomId.value, dateStr, hour)) return
+  if (!(isStaffMode.value || activeRoom.value?.allowOnline)) return
+  if (!isStaffMode.value && dateStr < props.earliestDate) return
+  if (closedReasonAt(activeRoomId.value, dateStr, hour)) return
   emit('select-slot', {
     roomId: activeRoomId.value,
     date: dateStr,

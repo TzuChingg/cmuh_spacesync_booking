@@ -17,11 +17,19 @@
           required
           :placeholder="t('status.empIdPlaceholder')"
         />
+        <input
+          v-model="password"
+          type="password"
+          class="input email-input"
+          required
+          :aria-label="t('status.passwordLabel')"
+          :placeholder="t('status.passwordPlaceholder')"
+        />
         <button class="btn" type="submit" :disabled="loading">
           {{ t('status.queryBtn') }}
         </button>
         <button
-          v-if="hasSavedEmpId || empId"
+          v-if="hasSavedEmpId || empId || password"
           type="button"
           class="btn secondary sm"
           :disabled="loading"
@@ -39,12 +47,35 @@
           <strong>{{ t('status.resultCount', { count: bookings.length }) }}</strong>
         </div>
 
-        <div v-if="bookings.length === 0" class="empty-msg">
-          {{ t('status.empty') }}
+        <div class="status-tabs" role="tablist">
+          <button
+            v-for="tab in statusTabs"
+            :key="tab.key"
+            type="button"
+            role="tab"
+            class="btn sm status-tab-btn"
+            :class="activeTab === tab.key ? '' : 'secondary'"
+            @click="activeTab = tab.key"
+          >
+            <span>{{ tab.label }}</span>
+            <span
+              class="tab-count"
+              :class="{
+                'tab-count-danger': tab.key === 'rejected' && tab.count > 0,
+                'tab-count-active': activeTab === tab.key && !(tab.key === 'rejected' && tab.count > 0)
+              }"
+            >
+              {{ tab.count }}
+            </span>
+          </button>
+        </div>
+
+        <div v-if="filteredBookings.length === 0" class="empty-msg">
+          {{ activeTabEmptyMessage }}
         </div>
 
         <div v-else class="booking-list">
-          <article v-for="bk in bookings" :key="bk.bookingId" class="booking-item">
+          <article v-for="bk in filteredBookings" :key="bk.bookingId" class="booking-item">
             <div class="bk-main">
               <div class="bk-top">
                 <span class="badge" :class="statusClass(bk.status)">{{ statusLabel(bk.status) }}</span>
@@ -61,6 +92,7 @@
 
             <div class="bk-actions">
               <button
+                v-if="canRebook(bk)"
                 type="button"
                 class="btn secondary sm"
                 :disabled="loading"
@@ -69,7 +101,7 @@
                 {{ t('status.rebookBtn') }}
               </button>
               <button
-                v-if="bk.status === 'APPROVED'"
+                v-if="bk.status === 'APPROVED' && !isBookingEnded(bk)"
                 class="btn danger sm"
                 :disabled="loading"
                 @click="cancelBooking(bk)"
@@ -150,8 +182,9 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { gasPost } from '../services/api'
+import { getTodayStr } from '../utils/date'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import BookingModal from '../components/BookingModal.vue'
 import { useI18n } from '../composables/useI18n'
@@ -163,13 +196,71 @@ const { t } = useI18n()
 const { publicData, loadData } = usePublicData()
 
 const empId = ref(localStorage.getItem(SAVED_EMPID_KEY) || '')
+const password = ref('')
 const hasSavedEmpId = ref(Boolean(localStorage.getItem(SAVED_EMPID_KEY)))
 const loading = ref(false)
 const errorMsg = ref('')
 const actionMsg = ref('')
 const queried = ref(false)
 const bookings = ref([])
+const activeTab = ref('all')
 const rebookSlot = ref(null)
+
+const isAdminUser = computed(() => {
+  try {
+    const token = localStorage.getItem('ss_token')
+    const user = JSON.parse(localStorage.getItem('ss_user') || 'null')
+    return Boolean(token && user)
+  } catch {
+    return false
+  }
+})
+
+function canRebook(bk) {
+  if (activeTab.value === 'history') return false
+  if (isAdminUser.value) return true
+  const room = publicData.rooms.find((r) => r.roomId === bk.roomId)
+  return room ? Boolean(room.allowOnline) : false
+}
+
+function isBookingEnded(bk) {
+  const todayStr = getTodayStr()
+  const curHour = new Date().getHours()
+  const ds = String(bk.date || '').slice(0, 10)
+  return ds < todayStr || (ds === todayStr && Number(bk.endHour) <= curHour)
+}
+
+function filterByTab(key) {
+  if (key === 'all') return bookings.value
+  if (key === 'pending') return bookings.value.filter((bk) => bk.status === 'PENDING')
+  if (key === 'approved') return bookings.value.filter((bk) => bk.status === 'APPROVED' && !isBookingEnded(bk))
+  if (key === 'rejected') return bookings.value.filter((bk) => bk.status === 'REJECTED')
+  if (key === 'history') {
+    return bookings.value.filter((bk) => bk.status === 'CANCELLED' || (bk.status === 'APPROVED' && isBookingEnded(bk)))
+  }
+  return bookings.value
+}
+
+const statusTabs = computed(() => [
+  { key: 'all', label: t('status.tabAll'), count: filterByTab('all').length },
+  { key: 'pending', label: t('status.tabPending'), count: filterByTab('pending').length },
+  { key: 'approved', label: t('status.tabApproved'), count: filterByTab('approved').length },
+  { key: 'rejected', label: t('status.tabRejected'), count: filterByTab('rejected').length },
+  { key: 'history', label: t('status.tabHistory'), count: filterByTab('history').length }
+])
+
+const filteredBookings = computed(() => filterByTab(activeTab.value))
+
+const activeTabEmptyMessage = computed(() => {
+  const map = {
+    all: t('status.emptyTabAll'),
+    pending: t('status.emptyTabPending'),
+    approved: t('status.emptyTabApproved'),
+    rejected: t('status.emptyTabRejected'),
+    history: t('status.emptyTabHistory')
+  }
+  return map[activeTab.value] || t('status.empty')
+})
 
 function pad2(n) {
   return String(n).padStart(2, '0')
@@ -195,7 +286,9 @@ function clearSavedEmpId() {
   localStorage.removeItem(SAVED_EMPID_KEY)
   hasSavedEmpId.value = false
   empId.value = ''
+  password.value = ''
   bookings.value = []
+  activeTab.value = 'all'
   queried.value = false
   errorMsg.value = ''
   actionMsg.value = ''
@@ -203,17 +296,23 @@ function clearSavedEmpId() {
 
 async function queryByEmpId() {
   const target = empId.value.trim()
-  if (!target) return
+  const pw = password.value
+  if (!target || !pw) {
+    errorMsg.value = t('status.passwordRequired')
+    return
+  }
   errorMsg.value = ''
   actionMsg.value = ''
   loading.value = true
   try {
-    const res = await gasPost('findApplies', { empId: target })
+    const res = await gasPost('findApplies', { empId: target, password: pw })
     bookings.value = res.list || []
     queried.value = true
     localStorage.setItem(SAVED_EMPID_KEY, target.toUpperCase())
     hasSavedEmpId.value = true
   } catch (err) {
+    bookings.value = []
+    queried.value = false
     errorMsg.value = err.message || t('status.queryFailed')
   } finally {
     loading.value = false
@@ -237,7 +336,8 @@ async function confirmCancelBooking() {
     await gasPost('requestCancel', {
       applyId: bk.applyId || bk.bookingId,
       bookingId: bk.bookingId,
-      empId: empId.value.trim()
+      empId: empId.value.trim(),
+      password: password.value
     })
     actionMsg.value = t('status.cancelledOk', { id: bk.applyId || bk.bookingId })
     await loadData({ silent: true, force: true })
@@ -277,9 +377,6 @@ async function onRebookSubmitted() {
 
 onMounted(() => {
   loadData({ silent: true })
-  if (empId.value.trim()) {
-    queryByEmpId()
-  }
 })
 </script>
 
@@ -381,5 +478,42 @@ onMounted(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+.status-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+.status-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tab-count {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.tab-count-active {
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  border-color: transparent;
+}
+.tab-count-danger {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
 }
 </style>

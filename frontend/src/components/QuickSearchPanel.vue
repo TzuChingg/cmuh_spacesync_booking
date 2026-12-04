@@ -112,9 +112,17 @@ function getOpenSubRooms(room) {
   }
 }
 
+const isStaffMode = computed(() => {
+  try {
+    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
+  } catch {
+    return false
+  }
+})
+
 const availableResults = computed(() => {
   const res = []
-  const openRooms = props.rooms.filter((r) => r.allowOnline)
+  const openRooms = isStaffMode.value ? props.rooms : props.rooms.filter((r) => r.allowOnline)
 
   for (let idx = 0; idx < 14; idx++) {
     const ds = addDaysLocal(startDate.value, idx)

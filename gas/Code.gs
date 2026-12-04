@@ -320,14 +320,14 @@ function queryStatus_(payload) {
 }
 
 function findApplies_(payload) {
-  const empId = String(payload.empId || '').trim().toUpperCase();
-  const email = String(payload.email || '').trim().toLowerCase();
-  const query = empId || String(payload.query || '').trim();
-  if (!query) {
+  const empId = String(payload.empId || '').trim();
+  const password = String(payload.password || '');
+  if (!empId) {
     throw createError_('VALIDATION_ERROR', '請輸入員工編號／員代。');
   }
 
-  const qLower = query.toLowerCase();
+  const staff = verifyStaffPassword_(empId, password);
+  const targetEmp = String(staff.empId || '').trim().toLowerCase();
   const roomNameById = {};
   getSheetRows_('Rooms').forEach(function (r) {
     roomNameById[r.roomId] = r.name;
@@ -335,9 +335,7 @@ function findApplies_(payload) {
 
   const matches = getSheetRows_('Bookings')
     .filter(function (b) {
-      const bEmp = String(b.empId || '').trim().toLowerCase();
-      const bEmail = String(b.email || '').trim().toLowerCase();
-      return (empId && bEmp === qLower) || (email && bEmail === qLower) || bEmp === qLower || bEmail === qLower;
+      return String(b.empId || '').trim().toLowerCase() === targetEmp;
     })
     .map(function (b) {
       return {
@@ -367,14 +365,13 @@ function findApplies_(payload) {
 
 function requestCancel_(payload) {
   const targetId = String(payload.applyId || payload.bookingId || '').trim();
-  const empId = String(payload.empId || '').trim().toLowerCase();
-  const email = String(payload.email || '').trim().toLowerCase();
+  const staff = verifyStaffPassword_(payload.empId, payload.password);
+  const staffEmp = String(staff.empId || '').trim().toLowerCase();
+
   const row = getSheetRows_('Bookings').find(function (b) {
     const idMatch = String(b.applyId) === targetId || String(b.bookingId) === targetId;
     if (!idMatch) return false;
-    const bEmp = String(b.empId || '').trim().toLowerCase();
-    const bEmail = String(b.email || '').trim().toLowerCase();
-    return (empId && bEmp === empId) || (email && bEmail === email);
+    return String(b.empId || '').trim().toLowerCase() === staffEmp;
   });
 
   if (!row) {
@@ -438,14 +435,38 @@ function confirmCancel_(payload) {
 // 4. 認證與管理端審核模組
 // ============================================================================
 
+function verifyStaffPassword_(empId, password) {
+  const cleanId = String(empId || '').trim();
+  const pw = String(password || '');
+  if (!cleanId || !pw) {
+    throw createError_('AUTH_FAILED', '員工代號或密碼錯誤。');
+  }
+
+  const staff = findActiveStaffByEmpId_(cleanId);
+  if (!staff) {
+    throw createError_('AUTH_FAILED', '員工代號或密碼錯誤。');
+  }
+
+  const storedHash = String(staff.passwordHash || '').trim();
+  if (!storedHash) {
+    throw createError_('PASSWORD_NOT_SET', '此員工帳號尚未設定密碼，請洽管理員設定後再試。');
+  }
+
+  if (storedHash !== hashText_(staff.empId + ':' + pw)) {
+    throw createError_('AUTH_FAILED', '員工代號或密碼錯誤。');
+  }
+  return staff;
+}
+
 function login_(payload) {
   const empId = String(payload.empId || '').trim();
   const password = String(payload.password || '');
-  const staff = findStaffByEmpId_(empId);
-
-  if (!staff || !toBool_(staff.isActive) || !staff.passwordHash || staff.passwordHash !== hashText_(empId + ':' + password)) {
+  let staff;
+  try {
+    staff = verifyStaffPassword_(empId, password);
+  } catch (err) {
     writeAudit_(empId || 'UNKNOWN', 'LOGIN_FAIL', empId, {}, payload.clientMeta);
-    throw createError_('AUTH_FAILED', '員工編號或密碼錯誤。');
+    throw err;
   }
 
   const token = Utilities.getUuid().replace(/-/g, '');

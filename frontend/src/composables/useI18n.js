@@ -124,7 +124,7 @@ const messages = {
       unusedAlert: 'ℹ 本場次已標記為「實際未使用 (No-show)」。',
       subPrefix: '分組室 ',
       cancelMyBooking: '取消我的預約',
-      cancelEmpIdPrompt: '請輸入原申請人的員工編號以驗證取消：',
+      cancelEmpIdPrompt: '請輸入原申請人的員工編號與密碼以驗證取消：',
       confirmCancelBtn: '確認取消預約',
       deleteScheduleBtn: '刪除排程',
       confirmDeletePrompt: '確定要刪除此筆排程嗎？',
@@ -174,7 +174,10 @@ const messages = {
       subRequiredErr: '請至少選擇一間開放且尚未被借用的子空間。',
       closedDefault: '維護暫停開放',
       lookupNotFound: '查無此員工編號／員代',
-      submitFailed: '送出失敗'
+      submitFailed: '送出失敗',
+      adminDirectBadge: '🛡️ 管理員直接登記（立即核准）',
+      doneBadgeDirect: '✅ 已直接登記並核准',
+      doneDescDirect: '排程已寫入並立即生效，看板已同步更新。'
     },
     modes: {
       eyebrow: 'BOOKING UX LAB · 多元預約方式比較',
@@ -251,7 +254,20 @@ const messages = {
       stCancelled: '已取消',
       queryFailed: '查詢失敗',
       cancelFailed: '取消失敗',
-      cancelModalTitle: '確認取消預約'
+      cancelModalTitle: '確認取消預約',
+      passwordLabel: '密碼',
+      passwordPlaceholder: '請輸入員工密碼',
+      passwordRequired: '請輸入員工編號與密碼。',
+      tabAll: '全部',
+      tabPending: '審核中',
+      tabApproved: '已核准',
+      tabRejected: '已駁回',
+      tabHistory: '歷史紀錄',
+      emptyTabAll: '查無此員代的預借紀錄。',
+      emptyTabPending: '目前沒有審核中的申請紀錄。',
+      emptyTabApproved: '目前沒有尚未結束的已核准預約。',
+      emptyTabRejected: '目前沒有已駁回的申請紀錄。',
+      emptyTabHistory: '目前沒有已取消或已結束的歷史紀錄。'
     },
     admin: {
       loginTitle: '管理端登入',
@@ -494,7 +510,7 @@ const messages = {
       unusedAlert: 'ℹ This booking has been marked as No-show.',
       subPrefix: 'Room ',
       cancelMyBooking: 'Cancel My Booking',
-      cancelEmpIdPrompt: 'Enter the applicant employee ID to confirm cancellation:',
+      cancelEmpIdPrompt: 'Enter the applicant employee ID and password to confirm:',
       confirmCancelBtn: 'Confirm Cancel',
       deleteScheduleBtn: 'Delete Booking',
       confirmDeletePrompt: 'Are you sure you want to delete this booking?',
@@ -544,7 +560,10 @@ const messages = {
       subRequiredErr: 'Please select at least one available sub-room.',
       closedDefault: 'Maintenance closure',
       lookupNotFound: 'Employee ID not found',
-      submitFailed: 'Submission failed'
+      submitFailed: 'Submission failed',
+      adminDirectBadge: '🛡️ Admin Direct Booking (Auto-Approved)',
+      doneBadgeDirect: '✅ Directly Booked & Approved',
+      doneDescDirect: 'The booking is saved and active immediately.'
     },
     modes: {
       eyebrow: 'BOOKING UX LAB · BOOKING PATTERNS',
@@ -621,7 +640,20 @@ const messages = {
       stCancelled: 'Cancelled',
       queryFailed: 'Query failed',
       cancelFailed: 'Cancellation failed',
-      cancelModalTitle: 'Confirm Cancellation'
+      cancelModalTitle: 'Confirm Cancellation',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter employee password',
+      passwordRequired: 'Please enter both employee ID and password.',
+      tabAll: 'All',
+      tabPending: 'Pending',
+      tabApproved: 'Approved',
+      tabRejected: 'Rejected',
+      tabHistory: 'History',
+      emptyTabAll: 'No bookings found for this Employee ID.',
+      emptyTabPending: 'No pending requests.',
+      emptyTabApproved: 'No upcoming approved bookings.',
+      emptyTabRejected: 'No rejected requests.',
+      emptyTabHistory: 'No cancelled or past bookings.'
     },
     admin: {
       loginTitle: 'Admin Sign In',

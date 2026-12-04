@@ -106,11 +106,11 @@
                     v-else
                     class="slot-cell"
                     :class="{
-                      'slot-disabled': !room.allowOnline || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
+                      'slot-disabled': !(isStaffMode || room.allowOnline) || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
                       'slot-selected': isCellSelected(dInfo.date, room.roomId, null, cell.hour)
                     }"
                     :title="cellDisabledTitle(room.roomId, dInfo.date, cell.hour)"
-                    @mousedown="room.allowOnline && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, null, cell.hour)"
+                    @mousedown="(isStaffMode || room.allowOnline) && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, null, cell.hour)"
                     @mouseenter="!isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && onDragEnter(dInfo.date, room.roomId, null, cell.hour)"
                   >
                     <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">{{ t('timeline.closedMini') }}</span>
@@ -144,11 +144,11 @@
                       v-else
                       class="slot-cell"
                       :class="{
-                        'slot-disabled': !sub.open || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
+                        'slot-disabled': !(isStaffMode || sub.open) || isLeadLocked(dInfo.date) || Boolean(closedReasonAt(room.roomId, dInfo.date, cell.hour)),
                         'slot-selected': isCellSelected(dInfo.date, room.roomId, sub.id, cell.hour)
                       }"
                       :title="cellDisabledTitle(room.roomId, dInfo.date, cell.hour)"
-                      @mousedown="sub.open && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, sub.id, cell.hour)"
+                      @mousedown="(isStaffMode || sub.open) && !isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && startDrag(dInfo.date, room.roomId, sub.id, cell.hour)"
                       @mouseenter="!isLeadLocked(dInfo.date) && !closedReasonAt(room.roomId, dInfo.date, cell.hour) && onDragEnter(dInfo.date, room.roomId, sub.id, cell.hour)"
                     >
                       <span v-if="closedReasonAt(room.roomId, dInfo.date, cell.hour)" class="closed-mini">{{ t('timeline.closedMini') }}</span>
@@ -173,7 +173,7 @@
           <div class="m-card-head">
             <span>{{ room.name }}</span>
             <button
-              v-if="room.allowOnline"
+              v-if="isStaffMode || room.allowOnline"
               class="btn sm"
               :disabled="isLeadLocked(dInfo.date) || isRoomFullDayClosed(room.roomId, dInfo.date)"
               :title="isLeadLocked(dInfo.date) ? t('timeline.leadTooltip', { days: minLeadWorkdays }) : (isRoomFullDayClosed(room.roomId, dInfo.date) ? t('timeline.closedDefault') : '')"
@@ -225,7 +225,16 @@ const props = defineProps({
   minLeadWorkdays: { type: Number, default: 0 }
 })
 
+const isStaffMode = computed(() => {
+  try {
+    return Boolean(localStorage.getItem('ss_token') && JSON.parse(localStorage.getItem('ss_user') || 'null'))
+  } catch {
+    return false
+  }
+})
+
 function isLeadLocked(dateStr) {
+  if (isStaffMode.value) return false
   return Boolean(props.earliestDate && dateStr < props.earliestDate)
 }
 

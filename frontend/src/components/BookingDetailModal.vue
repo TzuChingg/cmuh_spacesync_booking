@@ -64,9 +64,10 @@
       <form v-else-if="actionMode === 'cancel'" class="action-box" @submit.prevent="submitSelfCancel">
         <label class="action-label">{{ t('detail.cancelEmpIdPrompt') }}</label>
         <input v-model="cancelEmpId" type="text" class="input" required :placeholder="t('booking.empIdPlaceholder')" />
+        <input v-model="cancelPassword" type="password" class="input" required :placeholder="t('status.passwordPlaceholder')" />
         <div class="action-btns">
           <button type="button" class="btn secondary sm" :disabled="submitting" @click="actionMode = ''">{{ t('common.cancel') }}</button>
-          <button type="submit" class="btn danger sm" :disabled="submitting || !cancelEmpId.trim()">{{ t('detail.confirmCancelBtn') }}</button>
+          <button type="submit" class="btn danger sm" :disabled="submitting || !cancelEmpId.trim() || !cancelPassword">{{ t('detail.confirmCancelBtn') }}</button>
         </div>
       </form>
 
@@ -135,6 +136,7 @@ const errMsg = ref('')
 const actionMode = ref('')
 const rejectReason = ref('')
 const cancelEmpId = ref(localStorage.getItem('ss_saved_empId') || '')
+const cancelPassword = ref('')
 
 function openReject() {
   errMsg.value = ''
@@ -149,6 +151,7 @@ function openDelete() {
 
 function openSelfCancel() {
   errMsg.value = ''
+  cancelPassword.value = ''
   if (!cancelEmpId.value) {
     cancelEmpId.value = localStorage.getItem('ss_saved_empId') || ''
   }
@@ -213,12 +216,13 @@ async function submitDelete() {
 
 async function submitSelfCancel() {
   const emp = cancelEmpId.value.trim()
-  if (!emp) return
+  const pw = cancelPassword.value
+  if (!emp || !pw) return
   errMsg.value = ''
   loadingText.value = t('detail.cancelling')
   submitting.value = true
   try {
-    await gasPost('requestCancel', { bookingId: props.booking.bookingId, empId: emp })
+    await gasPost('requestCancel', { bookingId: props.booking.bookingId, empId: emp, password: pw })
     localStorage.setItem('ss_saved_empId', emp.toUpperCase())
     emit('updated')
     emit('close')

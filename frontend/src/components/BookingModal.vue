@@ -3,14 +3,19 @@
     <LoadingSpinner v-if="submitting" modal :text="t('booking.submittingModal')" />
     <div class="modal-panel">
       <div class="modal-head">
-        <h2>{{ t('booking.modalTitle') }}</h2>
+        <div>
+          <span v-if="isStaffMode" class="badge ok" style="margin-bottom: 6px; display: inline-block;">
+            {{ t('booking.adminDirectBadge') }}
+          </span>
+          <h2>{{ t('booking.modalTitle') }}</h2>
+        </div>
         <button class="btn secondary sm" :disabled="submitting" @click="$emit('close')">✕</button>
       </div>
 
       <div v-if="doneResult" class="done-box">
-        <div class="badge ok">{{ t('booking.doneBadge') }}</div>
+        <div class="badge ok">{{ doneResult.isDirect ? t('booking.doneBadgeDirect') : t('booking.doneBadge') }}</div>
         <div class="apply-id">{{ doneResult.applyId }}</div>
-        <p>{{ t('booking.doneDesc') }}</p>
+        <p>{{ doneResult.isDirect ? t('booking.doneDescDirect') : t('booking.doneDesc') }}</p>
         <div v-if="doneResult.keyRequired" class="key-alert">
           {{ t('booking.keyAlertDone') }}
         </div>
@@ -22,12 +27,12 @@
           <div class="fld">
             <label>{{ t('booking.space') }}</label>
             <select v-model="form.roomId" class="select" required>
-              <option v-for="r in onlineRooms" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
+              <option v-for="r in availableRooms" :key="r.roomId" :value="r.roomId">{{ r.name }}</option>
             </select>
           </div>
           <div class="fld">
-            <label>{{ t('booking.date') }} <span class="lead-hint">{{ t('booking.earliestHint', { date: earliestDate }) }}</span></label>
-            <input v-model="form.date" type="date" class="input" :min="earliestDate" required />
+            <label>{{ t('booking.date') }} <span v-if="!isStaffMode" class="lead-hint">{{ t('booking.earliestHint', { date: earliestDate }) }}</span></label>
+            <input v-model="form.date" type="date" class="input" :min="effectiveMinDate" required />
           </div>
         </div>
 
@@ -69,7 +74,7 @@
           </div>
           <div class="sub-grid">
             <button
-              v-for="sub in parsedSubRooms.filter((s) => s.open)"
+              v-for="sub in selectableSubRooms"
               :key="sub.id"
               type="button"
               class="chip"
@@ -78,6 +83,7 @@
               @click="toggleSub(sub.id)"
             >
               {{ sub.label || (t('detail.subPrefix') + pad2(sub.id)) }}
+              <template v-if="!sub.open">{{ t('admin.subOfflineTag') }}</template>
               <template v-if="isSubOccupied(sub.id)">{{ t('booking.occupiedTag') }}</template>
             </button>
           </div>
@@ -188,7 +194,15 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'submitted'])
 
-const onlineRooms = computed(() => props.rooms.filter((r) => r.allowOnline))
+const adminToken = ref(localStorage.getItem('ss_token') || '')
+const adminUser = ref((() => {
+  try { return JSON.parse(localStorage.getItem('ss_user') || 'null') } catch { return null }
+})())
+const isStaffMode = computed(() => Boolean(adminToken.value && adminUser.value))
+
+const availableRooms = computed(() =>
+  isStaffMode.value ? props.rooms : props.rooms.filter((r) => r.allowOnline)
+)
 const startHours = Array.from({ length: 17 }, (_, i) => i + 7)
 const endHours = computed(() => Array.from({ length: 24 - form.startHour }, (_, i) => form.startHour + i + 1))
 
@@ -202,19 +216,20 @@ const earliestDate = computed(() => {
   const todayStr = getTodayStr()
   return props.minLeadWorkdays <= 0 ? todayStr : addDaysLocal(todayStr, props.minLeadWorkdays)
 })
+const effectiveMinDate = computed(() => (isStaffMode.value ? getTodayStr() : earliestDate.value))
 
 const SAVED_EMPID_KEY = 'ss_saved_empId'
 const hasSavedEmpId = ref(Boolean(localStorage.getItem(SAVED_EMPID_KEY)))
 
 const form = reactive({
-  roomId: props.initialSlot.roomId || onlineRooms.value[0]?.roomId || '',
-  date: props.initialSlot.date && props.initialSlot.date >= earliestDate.value ? props.initialSlot.date : earliestDate.value,
+  roomId: props.initialSlot.roomId || availableRooms.value[0]?.roomId || '',
+  date: props.initialSlot.date && props.initialSlot.date >= effectiveMinDate.value ? props.initialSlot.date : effectiveMinDate.value,
   startHour: props.initialSlot.startHour || 9,
   endHour: props.initialSlot.endHour || 11,
   subRooms: [...(props.initialSlot.subRooms || [])],
   title: props.initialSlot.title || '',
   unit: props.initialSlot.unit || '',
-  empId: props.initialSlot.empId || localStorage.getItem(SAVED_EMPID_KEY) || '',
+  empId: props.initialSlot.empId || (isStaffMode.value ? adminUser.value?.empId : '') || localStorage.getItem(SAVED_EMPID_KEY) || '',
   phone: props.initialSlot.phone || '',
   note: ''
 })
@@ -248,7 +263,11 @@ const parsedSubRooms = computed(() => {
   try { return JSON.parse(selectedRoom.value?.subRoomsJson || '[]') } catch { return [] }
 })
 
-const isTooSoon = computed(() => Boolean(form.date && form.date < earliestDate.value))
+const selectableSubRooms = computed(() =>
+  isStaffMode.value ? parsedSubRooms.value : parsedSubRooms.value.filter((s) => s.open)
+)
+
+const isTooSoon = computed(() => !isStaffMode.value && Boolean(form.date && form.date < earliestDate.value))
 
 const showKeyAlert = computed(() => {
   if (!form.date) return false
@@ -312,8 +331,8 @@ function isSubOccupied(id) {
 }
 
 function selectAllAvailableSubs() {
-  form.subRooms = parsedSubRooms.value
-    .filter((s) => s.open && !isSubOccupied(s.id))
+  form.subRooms = selectableSubRooms.value
+    .filter((s) => !isSubOccupied(s.id))
     .map((s) => s.id)
 }
 
@@ -409,11 +428,32 @@ async function submit() {
   }
   submitting.value = true
   try {
-    const res = await gasPost('submitApply', { ...form })
-    doneResult.value = res
+    if (isStaffMode.value) {
+      const res = await gasPost('saveBooking', {
+        roomId: form.roomId,
+        subRooms: form.subRooms,
+        date: form.date,
+        startHour: form.startHour,
+        endHour: form.endHour,
+        title: form.title,
+        unit: form.unit,
+        borrowerName: staffInfo.value?.name || adminUser.value?.name || form.empId,
+        empId: form.empId,
+        phone: form.phone,
+        note: form.note
+      }, adminToken.value)
+      doneResult.value = { applyId: res.bookingId, keyRequired: false, isDirect: true }
+    } else {
+      const res = await gasPost('submitApply', { ...form })
+      doneResult.value = res
+    }
     resetForm()
     emit('submitted')
   } catch (err) {
+    if (err?.code === 'UNAUTHORIZED' || err?.code === 'SESSION_EXPIRED') {
+      adminToken.value = ''
+      adminUser.value = null
+    }
     errorMsg.value = err.message || t('booking.submitFailed')
   } finally {
     submitting.value = false
